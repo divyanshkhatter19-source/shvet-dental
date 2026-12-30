@@ -18,7 +18,7 @@ const inTreatments = path.startsWith('/treatments/');
             <summary class:list={{ on: inTreatments }}>Treatments<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
             <ul class="panel">
               {priority.map((t) => <li><a href={pageUrl(t)} aria-current={here(pageUrl(t))}>{t.short ?? t.name}</a></li>)}
-              <li class="all"><a href="/treatments/" aria-current={here('/treatments/')}>See all 16 treatments</a></li>
+              <li class="all"><a href="/treatments/" aria-current={here('/treatments/')}>See all {treatments.length} treatments</a></li>
             </ul>
           </details>
         </li>
@@ -36,7 +36,10 @@ const inTreatments = path.startsWith('/treatments/');
           <li><a href="/" aria-current={here('/')}>Home</a></li>
           <li>
             <a href="/treatments/" aria-current={here('/treatments/')}>Treatments</a>
-            <ul class="sub">{priority.map((t) => <li><a href={pageUrl(t)} aria-current={here(pageUrl(t))}>{t.short ?? t.name}</a></li>)}</ul>
+            <ul class="sub">
+              {priority.map((t) => <li><a href={pageUrl(t)} aria-current={here(pageUrl(t))}>{t.short ?? t.name}</a></li>)}
+              <li class="all"><a href="/treatments/">See all {treatments.length} treatments</a></li>
+            </ul>
           </li>
           <li><a href="/our-clinic/" aria-current={here('/our-clinic/')}>Our Clinic</a></li>
           <li><a href="/reviews/" aria-current={here('/reviews/')}>Reviews</a></li>
@@ -103,6 +106,7 @@ const inTreatments = path.startsWith('/treatments/');
   .big > li > a { display: flex; align-items: center; min-height: 3.25rem; font: 600 1.875rem/1.1 var(--display); color: var(--ink); text-decoration: none; }
   .sub { padding-bottom: 0.5rem; }
   .sub a { display: flex; align-items: center; min-height: 2.75rem; color: var(--muted); text-decoration: none; }
+  .sub .all a { color: var(--ink); font-weight: 600; }
   .big a[aria-current] { color: var(--deep); text-decoration: underline; text-decoration-color: var(--brass); }
   .sheet .btn { width: 100%; margin-top: 1.75rem; }
   :global(.menu-open) { overflow: hidden; }
