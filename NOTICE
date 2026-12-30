@@ -1,0 +1,18 @@
+Shvet Dental website
+Copyright 2026 Divora (https://divorawebstudio.in)
+
+The source code is licensed under the Apache License, Version 2.0. See LICENSE.
+
+That licence does not cover the following, which stay with their owners:
+
+- The Shvet Dental name and logo (src/assets/brand, public/share, public icons)
+- Photographs of the clinic and of people (src/assets/clinic, public/share).
+  Please do not reuse or edit them.
+- Written content about the clinic, its dentists and its treatments (src/data
+  and the text of the pages)
+- Stock photographs (src/assets/treatments), under the Unsplash License
+- Map data (src/assets/map), (c) OpenStreetMap contributors, under the Open
+  Database License
+- Fonts (src/assets/fonts), under the SIL Open Font License
+
+IMAGE-CREDITS.md lists the image, map and font sources.

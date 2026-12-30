@@ -1,0 +1,68 @@
+---
+/**
+ * A doctor in the clinic's glowing arch. With no photo, the same ribbed arch is
+ * drawn with a line portrait, so the two frames read as a pair.
+ */
+import Photo from './Photo.astro';
+import tick from '../assets/brand/tick.svg?raw';
+import type { doctors } from '../data/clinic';
+interface Props { doctor: (typeof doctors)[number]; sizes?: string; level?: 'h2' | 'h3' }
+const { doctor: d, sizes = '(min-width: 62rem) 20rem, (min-width: 40rem) 40vw, 62vw', level: H = 'h3' } = Astro.props;
+---
+<figure class="doctor">
+  <div class="niche" data-light>
+  <span class="glow"></span>
+  <div class="arch">
+    {d.photo ? <Photo file={d.photo} alt={d.alt} sizes={sizes} widths={[280, 400, 560, 760, 960]} quality={68} /> : (
+      <svg viewBox="0 0 574 1000" role="img" aria-label={`Drawn portrait shape for ${d.name}`} preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <pattern id="ribs" width="13" height="40" patternUnits="userSpaceOnUse"><path fill="#ecc6a0" d="M0 0h13v40H0z"/><path fill="#f7dabb" d="M2 0h5v40H2z"/><path fill="#d7a97e" d="M11 0h2v40h-2z"/></pattern>
+          <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc" stop-opacity=".45"/><stop offset=".35" stop-color="#fff3dc" stop-opacity="0"/></linearGradient>
+          <linearGradient id="coat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f1f1ec"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#ebece5"/></linearGradient>
+        </defs>
+        <path fill="#fdeecb" d="M0 0h574v1000H0z" />
+        <path fill="url(#ribs)" d="M13 1000V262C13 120 132 24 287 24s274 96 274 238v738z" />
+        <path fill="url(#lit)" d="M13 1000V262C13 120 132 24 287 24s274 96 274 238v738z" />
+        <path fill="#c79d74" opacity=".28" d="M200 690c0-70 34-124 88-124s88 54 88 124c0 40-10 60-14 82 70 24 128 30 158 66 26 32 32 90 32 162H110c0-66 0-120 26-160z" transform="translate(-26 -6)" />
+        <path fill="#93a18b" d="M246 690h82l6 78c2 30 22 44 22 66l-46 166h-46l-46-166c0-22 20-36 22-66z" />
+        <path fill="#7f8f77" d="M247 712c14 16 27 23 40 23s26-7 40-23l1 24c-12 18-25 27-41 27s-29-9-41-27z" />
+        <path fill="#aab7a2" d="M216 628c-9-2-13 6-11 18 2 14 9 24 17 23zM358 628c9-2 13 6 11 18-2 14-9 24-17 23z" />
+        <path fill="#aab7a2" d="M287 548c46 0 72 30 71 78-1 32-8 58-22 78-13 19-31 31-49 31s-36-12-49-31c-14-20-21-46-22-78-1-48 25-78 71-78z" />
+        <path fill="#6f7f67" d="M213 640c-12-60 14-106 78-106 60 0 84 42 71 106-6-10-8-24-12-40-14-6-24-12-32-20-26 14-56 18-84 14-10 12-15 28-21 46z" />
+        <path fill="#73836b" d="M236 772c14 20 32 32 51 32s37-12 51-32l26 24-54 204h-46l-54-204z" />
+        <g stroke="#55634e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path fill="url(#coat)" d="M74 1000c0-86 14-134 56-156 34-18 74-26 104-70 6 72 26 148 53 226z" />
+          <path fill="url(#coat)" d="M500 1000c0-86-14-134-56-156-34-18-74-26-104-70-6 72-26 148-53 226z" />
+          <path fill="#fff" d="M234 774c-18 12-34 30-42 54l30 14-16 26 81 132c-27-78-47-154-53-226zM340 774c18 12 34 30 42 54l-30 14 16 26-81 132c27-78 47-154 53-226z" />
+          <path fill="none" d="M148 1000c0-34-2-58-9-84M426 1000c0-34 2-58 9-84M388 948h48" />
+        </g>
+        <g transform="translate(346 872) scale(.13)" color="#72826a" set:html={tick.replace(/<\/?svg[^>]*>/g, '')} />
+      </svg>
+    )}
+  </div>
+  </div>
+  <figcaption>
+    <H>{d.name}</H>
+    <p>{d.degree}</p>
+    <p class="quiet">{d.role}</p>
+  </figcaption>
+</figure>
+
+<style>
+  .niche { position: relative; }
+  .arch, .glow { border-radius: 50% 50% 0 0 / 25.5% 25.5% 0 0; }
+  .glow { position: absolute; inset: 0; box-shadow: 0 0 46px 4px rgb(246 214 158 / 0.55); }
+  .arch { position: relative; aspect-ratio: 566 / 1000; overflow: hidden; background: #f6dfc2; box-shadow: 0 0 0 1px #f7e6c6; }
+  /* The light comes on like a warm dimmer. Keep the dimming gentle: a face must always look natural. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.motion) .wait .glow { opacity: 0; }
+    :global(.motion) .wait .arch { filter: brightness(0.86) saturate(0.8); }
+    :global(.motion) .go .glow { transition: opacity var(--t-light) ease-in-out var(--pause, 0ms); }
+    :global(.motion) .go .arch { transition: filter var(--t-light) ease-in-out var(--pause, 0ms); }
+  }
+  .arch :global(picture), .arch :global(img), .arch svg { width: 100%; height: 100%; object-fit: cover; }
+  .arch :global(img) { transform: scale(1.02); transform-origin: 50% 100%; }
+  figcaption { margin-top: 1.4rem; }
+  figcaption :is(h2, h3) { font-size: var(--step-2); }
+  figcaption p { margin-top: 0.15rem; }
+</style>

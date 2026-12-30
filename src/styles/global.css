@@ -1,0 +1,197 @@
+:root {
+  --sage: #72826a;
+  --deep: #55634e;
+  --deep-dark: #434f3d;
+  --ink: #26301f;
+  --muted: #4e5a48;
+  --mist: #eef1ea;
+  --cream: #f7f7ec;
+  --white: #fff;
+  --paper: #fbfcf8;
+  --brass: #a8874f;
+  --line: #d9dfd2;
+  --error: #9b2c1f;
+
+  --display: var(--font-display), Georgia, serif;
+  --text: var(--font-text), system-ui, sans-serif;
+
+  --step--1: 0.9375rem;
+  --step-0: 1.0625rem;
+  --step-1: clamp(1.1875rem, 1.13rem + 0.25vw, 1.3125rem);
+  --step-2: clamp(1.6875rem, 1.55rem + 0.6vw, 2.0625rem);
+  --step-3: clamp(2.25rem, 1.85rem + 1.75vw, 3.375rem);
+  --step-4: clamp(2.625rem, 1.75rem + 3.1vw, 4.75rem);
+
+  --gap: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --section: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  --page: 75rem;
+  --side: clamp(1.25rem, 0.5rem + 3.4vw, 4rem);
+  --header: 4.25rem;
+  --bar: 0rem;
+  --ease: cubic-bezier(0.25, 0.7, 0.3, 1);
+  --fast: 180ms;
+
+  /* Motion. The script is src/scripts/motion.ts. */
+  --rise: 1rem;
+  --t-rise: 600ms;
+  --t-rule: 700ms;
+  --t-tick: 550ms;
+  --t-lift: 900ms;
+  --t-light: 1100ms;
+  --t-page: 220ms;
+}
+@media (min-width: 62rem) { :root { --header: 5.5rem; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { color-scheme: only light; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header) + 1.5rem); background: var(--white); }
+/* Smooth only after someone uses the page itself, so that find-in-page, refresh and back land at once. */
+@media (prefers-reduced-motion: no-preference) { html:focus-within, html.glide { scroll-behavior: smooth; } }
+body {
+  font: 400 var(--step-0) / 1.65 var(--text);
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, picture, svg { display: block; max-width: 100%; }
+img { height: auto; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+ul[class], ol[class] { list-style: none; padding: 0; }
+address { font-style: normal; }
+::selection { background: #cdd8c3; color: var(--ink); }
+
+h1, h2, h3, .display {
+  font-family: var(--display);
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-2); line-height: 1.14; }
+p, li, address { text-wrap: pretty; }
+p { max-width: 66ch; }
+.lead { font-size: var(--step-1); line-height: 1.6; color: var(--muted); }
+.quiet { color: var(--muted); }
+
+a { color: var(--deep); text-underline-offset: 0.22em; text-decoration-thickness: 1px; transition: color var(--fast) var(--ease), text-decoration-color var(--fast) var(--ease); }
+@media (hover: hover) { a:hover { color: var(--ink); text-decoration-thickness: 2px; } }
+a:active { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; border-radius: 4px; }
+.dark :focus-visible { outline-color: var(--cream); }
+
+.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--side)); margin-inline: auto; padding-inline: var(--side); }
+.section { padding-block: var(--section); }
+.mist { background: var(--mist); }
+.stack > * + * { margin-top: 1.25rem; }
+
+/* --near (0 to 1), --x and --y are set by the script in Base.astro as a mouse comes close. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 3.25rem; padding: 0.7rem 1.7rem;
+  border: 1.5px solid var(--deep); border-radius: 99px;
+  background: var(--deep); background: color-mix(in srgb, var(--deep-dark) calc(var(--near, 0) * 55%), var(--deep)); color: #fff;
+  font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+  translate: var(--x, 0) var(--y, 0);
+  transition: translate 220ms var(--ease), background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.btn--line { background: transparent; background: color-mix(in srgb, var(--mist) calc(var(--near, 0) * 70%), transparent); color: var(--deep); }
+.btn--cream { background: var(--cream); background: color-mix(in srgb, #fff calc(var(--near, 0) * 70%), var(--cream)); border-color: var(--cream); color: var(--ink); }
+@media (hover: hover) {
+  .btn:hover { background: var(--deep-dark); border-color: var(--deep-dark); color: #fff; box-shadow: 0 8px 20px -10px rgb(38 48 31 / 0.55); }
+  .btn--line:hover { background: var(--mist); color: var(--ink); border-color: var(--deep); box-shadow: none; }
+  .btn--cream:hover { background: #fff; border-color: #fff; color: var(--ink); }
+}
+a.btn:active, .btn:active { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; transition-duration: 0ms; }
+a.btn--line:active, .btn--line:active { background: #d5decc; border-color: var(--deep); color: var(--ink); }
+a.btn--cream:active, .btn--cream:active { background: #dfe5d8; border-color: #dfe5d8; color: var(--ink); }
+.btn:focus-visible { border-radius: 99px; }
+.btn:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
+.btn[aria-busy='true'] { opacity: 1; cursor: progress; }
+.btn[aria-busy='true']::before { content: ''; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn 700ms linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+.btn--small { min-height: 2.75rem; padding: 0.5rem 1.3rem; font-size: var(--step--1); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1.4rem; }
+.more { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+
+.photo { overflow: hidden; border-radius: 1.25rem; background: var(--mist); }
+
+.photo picture { width: 100%; height: 100%; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The drawing is a little wider than the page, so that it can drift without showing an edge. */
+.wave { width: 100%; height: clamp(2.5rem, 6vw, 6.5rem); margin-bottom: -1px; overflow: hidden; }
+.wave svg { width: 104%; max-width: none; height: 100%; margin-left: -2%; }
+
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 50; background: var(--ink); color: #fff; padding: 0.8rem 1.2rem; border-radius: 0 0 0.75rem 0.75rem; }
+.skip:focus { top: 0; color: #fff; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+@media (max-width: 47.99rem) { body.has-bar { --bar: calc(4.25rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Thin brass rules under group headings. */
+[data-rule] { position: relative; border-bottom: 1px solid var(--brass); }
+
+/* The step line. The script draws both paths; until then a plain line stands in (see the pages). */
+.trail { display: none; position: absolute; max-width: none; overflow: visible; pointer-events: none; }
+.trail path { fill: none; stroke: #cbd4c3; stroke-width: 2; stroke-linecap: round; }
+.trail + .trail path { stroke: var(--deep); }
+
+/* Waiting states exist only on screen, with motion allowed, once the script has said so. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .motion h2.wait { opacity: 0; transform: translateY(var(--rise)); }
+  .motion h2.go { transition: opacity var(--t-rise) var(--ease), transform var(--t-rise) var(--ease); }
+
+  .motion [data-rule] { border-color: transparent; }
+  .motion [data-rule]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 1px; background: var(--brass); transform-origin: 0 50%; }
+  .motion [data-rule].wait::after { transform: scaleX(0); }
+  .motion [data-rule].go::after { transition: transform var(--t-rule) var(--ease); }
+
+  /* A panel in the section's colour, edged with the mirror wave, lifts off the photo. */
+  .motion [data-uncover]:is(.wait, .go) { position: relative; }
+  .motion [data-uncover]:is(.wait, .go)::after {
+    content: ''; position: absolute; inset: -1px -1px auto; height: 118%; background: var(--panel, var(--white));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0V937C130 875 262 858 398 892S640 979 800 968 1046 867 1200 864s180 31 240 56V0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+  .mist [data-uncover] { --panel: var(--mist); }
+  /* The photo is held 1px inside the panel, or its rounded corners would show faintly around it. */
+  .motion [data-uncover]:is(.wait, .go) { background: none; }
+  .motion [data-uncover].go picture { clip-path: inset(1px round 1.2rem); }
+  .motion [data-uncover].wait img { opacity: 0; transform: scale(1.05); }
+  .motion [data-uncover].go::after { transform: translateY(-101%); transition: transform var(--t-lift) cubic-bezier(0.45, 0.05, 0.25, 1) var(--pause, 0ms); }
+  .motion [data-uncover].go img { transition: transform var(--t-lift) var(--ease) var(--pause, 0ms) !important; }
+
+  .motion .trail { display: block; }
+  .motion .trail + .trail { clip-path: inset(0 -20px calc(100% - var(--p, 0) * 100%) -20px); }
+  .motion .across .trail + .trail { clip-path: inset(-20px calc(100% - var(--p, 0) * 100%) -20px 0); }
+
+  @view-transition { navigation: auto; }
+}
+
+/* Moving between pages: a soft crossfade, a still header, and the three guide photos growing into place. */
+[style*='view-transition-name'] { view-transition-class: photo; }
+.stay [style*='view-transition-name'] { view-transition-name: none !important; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--t-page); }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+::view-transition-group(*.photo) { animation-duration: 420ms; animation-timing-function: var(--ease); }
+::view-transition-image-pair(*.photo) { overflow: hidden; border-radius: 1.25rem; }
+::view-transition-old(*.photo), ::view-transition-new(*.photo) { height: 100%; object-fit: cover; }
+
+@media print {
+  @page { margin: 18mm; }
+  body { padding: 0 !important; font-size: 11pt; color: #000; }
+  .skip, .crumbs, .quick, .wave, .jumpbar, header nav, header .mobile, footer, .actions, .btn { display: none !important; }
+  .top { position: static !important; }
+  .dark, .mist { background: none !important; color: #000 !important; }
+  .dark * { color: #000 !important; }
+  .section { padding-block: 1.5rem; }
+  h1 { font-size: 26pt; } h2 { font-size: 17pt; } h1, h2, h3 { break-after: avoid; }
+  img, li, details { break-inside: avoid; }
+}

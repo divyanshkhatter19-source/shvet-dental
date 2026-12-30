@@ -1,0 +1,50 @@
+---
+/**
+ * Links to the clinic's Google listing. No review text, names, stars or counts are copied
+ * here, because India's dental regulator has reportedly warned dentists about testimonials.
+ */
+import Photo from '../components/Photo.astro';
+import { clinic } from '../data/clinic';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Patient Reviews on Google | Shvet Dental, Jagatpura Jaipur" crumbs={[{ name: 'Home', href: '/' }, { name: 'Reviews', href: '/reviews/' }]}
+  description="Read what patients have written about Shvet Dental, a dental clinic in Jagatpura, Jaipur, on our Google listing. Then meet our dentists and look around.">
+  <div class="wrap page">
+    <div class="text">
+      <h1>Read what our patients say</h1>
+      <p class="lead">Our reviews are on Google, written by patients in their own words. We keep them there, so you always see the latest ones.</p>
+      <a class="btn" href={clinic.mapUrl}>Read our reviews on Google</a>
+      <p class="quiet">This opens our listing on Google Maps. Choose “Reviews” there to see them.</p>
+    </div>
+    <div class="photo"><Photo file="reception-desk.jpg" alt="The reception desk at Shvet Dental with a potted plant" sizes="(min-width: 62rem) 28rem, 92vw" priority /></div>
+  </div>
+
+  <section class="wrap next" aria-labelledby="next">
+    <h2 id="next">Get to know us before you visit</h2>
+    <ul>
+      <li data-rule><a href="/our-clinic/#doctors">Meet the two dentists</a><p>Dr. Suhani Singhal and Dr. Sourabh Sharma carry out every treatment themselves.</p></li>
+      <li data-rule><a href="/our-clinic/#tour">Look around the clinic</a><p>Photos of our own reception, consultation room and treatment room.</p></li>
+      <li data-rule><a href="/faqs/">Read common questions</a><p>Walk-ins, Sunday hours, parking, X-rays and children’s visits.</p></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5.5rem); padding-block: 1rem var(--section); align-items: center; }
+  .text .lead { margin-top: 1.1rem; max-width: 34rem; }
+  .text .btn { margin-top: 1.9rem; }
+  .text .quiet { margin-top: 1rem; font-size: var(--step--1); }
+  .photo { aspect-ratio: 5 / 4; }
+  .photo :global(img) { object-position: 50% 62%; }
+  .next { display: grid; gap: 1.5rem var(--gap); align-items: start; padding-bottom: var(--section); }
+  .next ul { list-style: none; padding: 0; }
+  .next li { padding-block: 0.9rem 1.2rem; }
+  .next a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--step-1); font-weight: 600; }
+  .next p { color: var(--muted); }
+  @media (min-width: 62rem) {
+    .page { grid-template-columns: 1.35fr 1fr; }
+    .photo { aspect-ratio: 4 / 5; max-height: 36rem; width: 100%; }
+    .next { grid-template-columns: 1fr 1.6fr; }
+  }
+  @media print { .page { display: block; padding-block: 0; } .photo { display: none; } }
+</style>

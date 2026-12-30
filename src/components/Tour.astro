@@ -1,0 +1,111 @@
+---
+/** Clinic tour. Without JavaScript each photo links to its full picture; with it, a lightbox opens. */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import { tour } from '../data/tour';
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/clinic/*.jpg', { eager: true });
+const items = await Promise.all(tour.map(async (t) => {
+  const src = Object.entries(all).find(([p]) => p.endsWith(`/${t.file}`))![1].default;
+  const width = Math.min(src.width, 1800);
+  const full = await getImage({ src, width, format: 'webp', quality: 74 });
+  return { ...t, full: full.src, w: width, h: Math.round((src.height / src.width) * width) };
+}));
+---
+<ul class="tour">
+  {items.map((t, i) => (
+    <li style={`grid-area:${t.area}`}>
+      <a href={t.full} data-shot={i} data-w={t.w} data-h={t.h} data-alt={t.alt}>
+        <span class="photo" data-uncover style={`--focus:${t.focus ?? '50% 50%'}`}><Photo file={t.file} alt={t.alt} sizes="(min-width: 62rem) 45rem, 92vw" /></span>
+        <span class="cap">{t.caption}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<dialog class="box" aria-label="Clinic photos">
+  <figure><img alt="" /><figcaption aria-live="polite"><span data-cap></span><span data-count></span></figcaption></figure>
+  <button type="button" data-prev aria-label="Previous photo"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+  <button type="button" data-next aria-label="Next photo"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+  <button type="button" data-close aria-label="Close photos"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+</dialog>
+
+<script>
+  const box = document.querySelector<HTMLDialogElement>('.box')!;
+  const shots = [...document.querySelectorAll<HTMLAnchorElement>('[data-shot]')];
+  const img = box.querySelector('img')!;
+  let at = 0;
+  const show = (i: number) => {
+    at = (i + shots.length) % shots.length;
+    const a = shots[at]!;
+    img.width = Number(a.dataset.w); img.height = Number(a.dataset.h);
+    img.alt = a.dataset.alt ?? ''; img.src = a.href;
+    box.querySelector('[data-cap]')!.textContent = a.querySelector('.cap')!.textContent;
+    box.querySelector('[data-count]')!.textContent = `${at + 1} of ${shots.length}`;
+    new Image().src = shots[(at + 1) % shots.length]!.href;
+  };
+  shots.forEach((a, i) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    show(i);
+    box.showModal();
+    document.documentElement.classList.add('menu-open');
+  }));
+  box.addEventListener('close', () => { document.documentElement.classList.remove('menu-open'); shots[at]!.focus(); });
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  box.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
+  box.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
+  box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  let x = 0;
+  img.addEventListener('touchstart', (e) => { x = e.touches.length === 1 ? e.touches[0]!.clientX : 0; }, { passive: true });
+  img.addEventListener('touchend', (e) => {
+    const d = x ? e.changedTouches[0]!.clientX - x : 0;
+    if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1));
+  }, { passive: true });
+</script>
+
+<style>
+  .tour { list-style: none; padding: 0; display: grid; gap: 1.75rem 1.25rem; grid-template-areas: 'a a' 'b d' 'c c' 'e e' 'f f'; grid-template-columns: 1fr 1fr; }
+  a { display: block; color: var(--muted); text-decoration: none; font-size: var(--step--1); line-height: 1.4; }
+  a:hover { color: var(--ink); }
+  a:focus-visible { border-radius: 1.25rem; }
+  .photo { display: block; aspect-ratio: 3 / 2; }
+  li:is([style*=':b'], [style*=':d']) .photo { aspect-ratio: 4 / 5; }
+  .photo :global(img) { object-position: var(--focus); transition: transform 500ms var(--ease); }
+  a:hover .photo :global(img) { transform: scale(1.02); }
+  .cap { display: block; text-wrap: balance; margin-top: 0.7rem; }
+  @media (min-width: 62rem) {
+    .tour { gap: 2.25rem 1.75rem; grid-template-columns: repeat(12, 1fr); grid-template-areas: 'a a a a a a a a b b b b' 'd d d d c c c c c c c c' 'e e e e e e e f f f f f'; }
+    li { display: flex; }
+    a { display: flex; flex-direction: column; width: 100%; }
+    .photo, li:is([style*=':b'], [style*=':d']) .photo { aspect-ratio: auto; flex: 1; position: relative; min-height: 30rem; }
+    .photo :global(img) { position: absolute; inset: 0; }
+    li:is([style*=':e'], [style*=':f']) .photo { min-height: 26rem; }
+  }
+
+  .box { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
+  .box[open] { display: grid; grid-template: 1fr / 4.5rem 1fr 4.5rem; place-items: center; }
+  .box::backdrop { background: rgb(38 48 31 / 0.5); }
+  .box figure { grid-area: 1 / 2; display: grid; justify-items: center; gap: 1rem; max-width: 100%; }
+  .box img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 9rem); border-radius: 1rem; background: var(--mist); touch-action: pan-y pinch-zoom; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1.25rem; text-align: center; font-size: var(--step--1); }
+  [data-count] { color: var(--muted); }
+  .box button { grid-row: 1; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 1.5px solid var(--deep); border-radius: 50%; background: #fff; color: var(--deep); cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+  .box button:hover { background: var(--mist); color: var(--ink); }
+  .box button:active { background: var(--deep); color: #fff; transition-duration: 0ms; }
+  .box button:focus-visible { border-radius: 50%; }
+  .box button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  [data-prev] { grid-column: 1; } [data-next] { grid-column: 3; }
+  .box [data-close] { grid-area: auto; position: absolute; z-index: 1; top: 0.8rem; right: 0.8rem; }
+  @media (max-width: 47.99rem) {
+    .box[open] { grid-template: 1fr auto / 1fr 1fr; padding: 4.5rem 1rem 1rem; gap: 1rem; }
+    .box figure { grid-area: 1 / 1 / 2 / 3; }
+    .box img { max-height: calc(100dvh - 15rem); }
+    .box button { grid-row: 2; }
+    [data-prev] { grid-column: 1; justify-self: end; } [data-next] { grid-column: 2; justify-self: start; }
+  }
+</style>

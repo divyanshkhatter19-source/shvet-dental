@@ -1,0 +1,292 @@
+---
+import tick from '../assets/brand/tick.svg?raw';
+import { clinic } from '../data/clinic';
+import { groups, treatments } from '../data/treatments';
+import { NOTE_MAX, UNSURE } from '../lib/booking';
+const wa = `https://wa.me/${clinic.whatsapp}`;
+const phone = clinic.phones[0]!;
+---
+<div id="form" class="holder" data-has-book style={`--v:url("data:image/svg+xml,${encodeURIComponent(tick.trim())}")`}>
+  <noscript>
+    <style is:inline>#form form { display: none; }</style>
+    <div class="nojs">
+      <h2>Message or call us to book</h2>
+      <p><a class="btn" href={wa}>Message us on WhatsApp</a></p>
+      <p>Or call <a href={phone.href}>{phone.display}</a>.</p>
+    </div>
+  </noscript>
+
+  <form novalidate data-booking>
+    <h2>Your request</h2>
+    <p class="chosen" data-chosen role="status" hidden><span class="v" set:html={tick} /><span data-chosen-text></span></p>
+
+    <div class="field">
+      <label for="treatment">Treatment</label>
+      <select id="treatment" name="treatment" required aria-describedby="treatment-error">
+        <option value="">Choose a treatment</option>
+        <option value={UNSURE.slug}>{UNSURE.name}</option>
+        {groups.map((g) => <optgroup label={g.name}>{treatments.filter((t) => t.group === g.id).map((t) => <option value={t.slug}>{t.name}</option>)}</optgroup>)}
+      </select>
+      <p class="error" id="treatment-error" hidden></p>
+    </div>
+
+    <div class="pair">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-error" />
+        <p class="error" id="name-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="phone">Mobile number</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required aria-describedby="phone-error" />
+        <p class="error" id="phone-error" hidden></p>
+      </div>
+    </div>
+
+    <div class="field date">
+      <label for="date">Preferred date</label>
+      <span class="pick" data-pick><input id="date" name="date" type="date" required aria-describedby="date-error" /></span>
+      <p class="error" id="date-error" hidden></p>
+    </div>
+
+    <fieldset class="field" aria-describedby="slot-error">
+      <legend>Preferred time</legend>
+      <p class="hint" data-slot-hint>Choose a date first to see the times.</p>
+      <div class="slots" data-slots></div>
+      <p class="error" id="slot-error" hidden></p>
+    </fieldset>
+
+    <div class="field">
+      <label for="note">Note <span class="opt">(optional)</span></label>
+      <textarea id="note" name="note" rows="3" maxlength={NOTE_MAX} aria-describedby="note-hint"></textarea>
+      <p class="hint" id="note-hint">Anything that helps us prepare, such as which tooth hurts.</p>
+    </div>
+
+    <div class="field">
+      <div class="consent">
+        <input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error" />
+        <label for="consent">I agree to share these details with {clinic.name} on WhatsApp so that they can reply about my visit. See the <a href="/privacy/">privacy page</a>.</label>
+      </div>
+      <p class="error" id="consent-error" hidden></p>
+    </div>
+
+    <div class="send">
+      <button class="btn" type="submit">Continue on WhatsApp</button>
+      <p>This opens WhatsApp with your request ready. Just press Send.</p>
+    </div>
+    <p class="hint">This is a request. The clinic will reply to confirm your time.</p>
+  </form>
+
+  <div class="after" data-after hidden tabindex="-1">
+    <span class="v" set:html={tick} />
+    <h2>Your request is ready in WhatsApp</h2>
+    <p>Press Send there to reach us. The clinic will reply to confirm your time. If WhatsApp did not open, use one of these.</p>
+    <div class="actions">
+      <a class="btn" data-again href={wa} target="_blank" rel="noopener">Open WhatsApp again</a>
+      <button class="btn btn--line" type="button" data-copy>Copy message</button>
+      <a class="btn btn--line" href={phone.href}>Call the clinic</a>
+    </div>
+    <p class="sr" role="status" data-copied></p>
+    <pre data-preview></pre>
+    <button class="edit" type="button" data-edit>Change my request</button>
+  </div>
+</div>
+
+<script>
+  import { check, firstDate, lastDate, message, slotsFor, treatmentName, whatsappUrl, type Booking, type Errors } from '../lib/booking.ts';
+
+  const form = document.querySelector<HTMLFormElement>('[data-booking]')!;
+  const after = document.querySelector<HTMLElement>('[data-after]')!;
+  const $ = <T extends HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+  const treatment = $<HTMLSelectElement>('#treatment');
+  const date = $<HTMLInputElement>('#date');
+  const slots = $('[data-slots]');
+  const chosen = $('[data-chosen]');
+  let tried = false;
+  let text = '';
+
+  const read = (): Booking => {
+    const d = new FormData(form);
+    const s = (k: string) => String(d.get(k) ?? '');
+    return { name: s('name'), phone: s('phone'), treatment: s('treatment'), date: s('date'), slot: s('slot'), note: s('note'), consent: d.has('consent') };
+  };
+
+  // Treatment from the button that was pressed. Unknown values are ignored.
+  const asked = new URLSearchParams(location.search).get('treatment') ?? '';
+  if (treatmentName(asked)) treatment.value = asked;
+  const showChosen = () => {
+    const name = treatmentName(treatment.value);
+    chosen.hidden = !name;
+    $('[data-chosen-text]').textContent = name ? `Booking: ${name.replace(' (RCT)', '')}` : '';
+  };
+
+  const drawSlots = () => {
+    $('[data-pick]').toggleAttribute('data-empty', !date.value);
+    const kept = read().slot;
+    const list = slotsFor(date.value);
+    slots.replaceChildren(...list.map((s) => {
+      const label = document.createElement('label');
+      const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'slot', value: s.id, checked: s.id === kept, required: true });
+      const box = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = s.name;
+      box.append(b, s.time);
+      label.append(input, box);
+      return label;
+    }));
+    const hint = $('[data-slot-hint]');
+    hint.hidden = list.length > 0;
+    hint.textContent = date.value ? 'No times are left on this date.' : 'Choose a date first to see the times.';
+  };
+
+  const limits = () => { date.min = firstDate(); date.max = lastDate(); };
+
+  const firstControl: Record<string, () => HTMLElement | null> = {
+    slot: () => slots.querySelector('input') ?? date,
+  };
+  const paint = (e: Errors) => {
+    for (const key of ['treatment', 'name', 'phone', 'date', 'slot', 'consent'] as const) {
+      const p = $(`#${key}-error`);
+      p.textContent = e[key] ?? '';
+      p.hidden = !e[key];
+      const c = key === 'slot' ? slots.closest('fieldset') : document.getElementById(key);
+      if (key === 'slot') c?.classList.toggle('bad', !!e.slot);
+      else if (e[key]) c?.setAttribute('aria-invalid', 'true');
+      else c?.removeAttribute('aria-invalid');
+    }
+  };
+
+  form.addEventListener('input', (ev) => {
+    if (ev.target === treatment) showChosen();
+    if (ev.target === date) drawSlots();
+    if (tried) paint(check(read()));
+  });
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    tried = true;
+    limits();
+    drawSlots(); // a slot may have ended while the page was open
+    const b = read();
+    const errors = check(b);
+    paint(errors);
+    const first = (['treatment', 'name', 'phone', 'date', 'slot', 'consent'] as const).find((k) => errors[k]);
+    if (first) {
+      (firstControl[first]?.() ?? document.getElementById(first))?.focus();
+      return;
+    }
+    text = message(b);
+    const url = whatsappUrl(text);
+    const win = window.open(url, '_blank'); // straight from the tap, so pop-up blockers allow it
+    if (win) win.opener = null;
+    $<HTMLAnchorElement>('[data-again]').href = url;
+    $('[data-preview]').textContent = text;
+    form.hidden = true;
+    after.hidden = false;
+    after.focus({ preventScroll: true });
+    after.parentElement!.scrollIntoView({ block: 'start' });
+    if (!win) location.href = url;
+  });
+
+  const copy = $<HTMLButtonElement>('[data-copy]');
+  copy.addEventListener('click', async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const r = document.createRange();
+      r.selectNodeContents($('[data-preview]'));
+      getSelection()!.removeAllRanges();
+      getSelection()!.addRange(r);
+      ok = document.execCommand('copy');
+    }
+    copy.textContent = ok ? 'Copied' : 'Copy it below';
+    $('[data-copied]').textContent = ok ? 'Message copied' : 'Could not copy. The message is shown below.';
+    setTimeout(() => { copy.textContent = 'Copy message'; }, 2500);
+  });
+  $('[data-edit]').addEventListener('click', () => { after.hidden = true; form.hidden = false; treatment.focus(); });
+
+  // A tap anywhere on the date field opens the calendar, where the browser allows it.
+  date.addEventListener('click', () => { try { date.showPicker(); } catch { /* typing still works */ } });
+
+  limits();
+  showChosen();
+  drawSlots();
+
+</script>
+
+<style>
+  .holder { scroll-margin-top: calc(var(--header) + 1rem); }
+  form, .after, .nojs { padding: clamp(1.4rem, 1rem + 2.4vw, 3rem); border-radius: 1.75rem; background: var(--mist); }
+  form > h2, .after h2, .nojs h2 { font-size: clamp(2rem, 1.7rem + 1.2vw, 2.625rem); }
+  .v { flex: none; display: inline-block; width: 1.25rem; color: var(--deep); }
+  .chosen .v, .after .v { animation: wipe var(--t-tick) var(--ease) both; }
+  .after .v { animation-delay: 150ms; }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .chosen { display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem; font-weight: 600; font-size: var(--step-1); line-height: 1.35; }
+  .field { margin-top: 1.5rem; min-width: 0; border: 0; padding: 0; }
+  .pair { display: grid; gap: 0 1.25rem; }
+  label, legend { font-weight: 600; padding: 0; }
+  .field > label, legend { display: block; margin-bottom: 0.5rem; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .hint { color: var(--muted); font-size: var(--step--1); }
+  .field > .hint { margin-top: 0.4rem; }
+  input:not([type='checkbox'], [type='radio']), select, textarea {
+    display: block; width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem;
+    border: 1.5px solid #8d9a86; border-radius: 0.9rem; background-color: #fff; color: var(--ink);
+    -webkit-appearance: none; appearance: none;
+    transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  }
+  textarea { resize: vertical; line-height: 1.5; }
+  select { padding-right: 2.75rem; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2355634E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 0.8rem; cursor: pointer; }
+  input:not([type='checkbox'], [type='radio']):hover, select:hover, textarea:hover { border-color: var(--deep); }
+  input:not([type='checkbox'], [type='radio']):focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--deep); border-radius: 0.9rem; box-shadow: 0 0 0 3px rgb(85 99 78 / 0.35); }
+  input:autofill, input:autofill:hover { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); box-shadow: 0 0 0 4rem #f7f7ec inset; }
+  input:autofill:focus-visible { box-shadow: 0 0 0 4rem #f7f7ec inset, 0 0 0 3px rgb(85 99 78 / 0.35); }
+  input[type='date'] { text-align: left; font-variant-numeric: tabular-nums; cursor: pointer; }
+  input[type='date']::-webkit-date-and-time-value { text-align: left; }
+  input[type='date']::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: pointer; }
+  input[type='date']:hover::-webkit-calendar-picker-indicator { opacity: 1; }
+  [aria-invalid] { border-color: var(--error) !important; }
+  .pick { position: relative; display: block; }
+  /* iPhones show an empty date field as a blank box, so give it a hint and a calendar. */
+  @supports (-webkit-touch-callout: none) {
+    .pick input { padding-right: 3rem !important; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2355634E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.500' y='4' width='15' height='13.500' rx='2.500'/%3E%3Cpath d='M2.500 8.500h15M6.500 2v3.500M13.500 2v3.500'/%3E%3C/svg%3E") no-repeat right 1rem center / 1.25rem; }
+    .pick[data-empty]::before { content: 'Choose a date'; position: absolute; left: 1.1rem; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+  }
+  .error { display: flex; gap: 0.5rem; margin-top: 0.5rem; color: var(--error); font-size: var(--step--1); font-weight: 600; }
+
+  .slots { display: grid; gap: 0.7rem; }
+  .slots :global(label) { position: relative; display: block; cursor: pointer; }
+  .slots :global(input) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .slots :global(span) { display: flex; justify-content: space-between; align-items: center; min-height: 3.25rem; padding: 0.6rem 3rem 0.6rem 1rem; border: 1.5px solid #8d9a86; border-radius: 0.9rem; background: #fff; font-weight: 400; font-variant-numeric: tabular-nums; transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+  .slots :global(b) { font-weight: 600; }
+  .slots :global(span)::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 1.2rem; aspect-ratio: 1; translate: 0 -50%; background: var(--deep); mask: var(--v) center / contain no-repeat; clip-path: inset(0 100% 0 0); }
+  .slots :global(label:hover span) { border-color: var(--deep); }
+  .slots :global(input:checked + span) { border-color: var(--deep); background: #dde5d6; }
+  .slots :global(input:checked + span)::after { clip-path: inset(0); transition: clip-path var(--t-tick) var(--ease); }
+  .slots :global(input:focus-visible + span) { box-shadow: 0 0 0 3px rgb(85 99 78 / 0.35); border-color: var(--deep); }
+  .slots :global(label:active span) { background: #e6ecdf; }
+  .bad .slots :global(span) { border-color: var(--error); }
+
+  .consent { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: start; }
+  .consent label { font-weight: 400; font-size: var(--step--1); line-height: 1.55; cursor: pointer; }
+  .consent input { appearance: none; width: 1.75rem; height: 1.75rem; margin: 0; border: 1.5px solid #8d9a86; border-radius: 0.5rem; background: #fff; cursor: pointer; display: grid; place-items: center; }
+  .consent input:hover { border-color: var(--deep); }
+  .consent input:active { background: #e6ecdf; }
+  .consent input:checked { background: var(--deep); border-color: var(--deep); }
+  .consent input::before { content: ''; width: 1rem; height: 1rem; background: #fff; mask: var(--v) center / contain no-repeat; opacity: 0; }
+  .consent input:checked::before { opacity: 1; }
+
+  .send { display: grid; gap: 0.9rem 1.4rem; align-items: center; margin-top: 1.9rem; }
+  .send p { font-size: var(--step--1); }
+  .send + .hint { margin-top: 1rem; }
+  .after:focus { outline: none; }
+  .after .v { width: 2.5rem; }
+  .after p { margin-block: 0.8rem 1.4rem; }
+  pre { margin-top: 1.75rem; padding: 1.1rem 1.25rem; border-radius: 0.9rem; background: #fff; font: 400 var(--step--1) / 1.6 var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .edit { min-height: 2.75rem; margin-top: 0.75rem; padding: 0; border: 0; background: none; color: var(--deep); font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
+  .nojs p { margin-top: 1rem; }
+  [data-copy] { min-width: 12.5rem; }
+  .edit:hover { color: var(--ink); text-decoration-thickness: 2px; }
+  @media print { .holder { display: none; } }
+  @media (min-width: 40rem) { .pick { max-width: 18rem; } .pair { grid-template-columns: 1fr 1fr; } .send { grid-template-columns: auto 1fr; } .slots { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); } .slots :global(span) { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 4.5rem; } }
+</style>

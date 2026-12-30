@@ -1,0 +1,303 @@
+---
+import ArchPortrait from '../components/ArchPortrait.astro';
+import Faqs from '../components/Faqs.astro';
+import MapPreview from '../components/MapPreview.astro';
+import Photo from '../components/Photo.astro';
+import Wave from '../components/Wave.astro';
+import { clinic, doctors } from '../data/clinic';
+import { homeFaqs } from '../data/faqs';
+import { bookUrl, bySlug, groups, pageUrl, treatments } from '../data/treatments';
+import Base from '../layouts/Base.astro';
+import { rows } from '../lib/hours';
+import { nb } from '../lib/text';
+
+const rct = bySlug('root-canal-treatment')!;
+const wisdom = bySlug('wisdom-tooth-removal')!;
+const aligners = bySlug('clear-aligners')!;
+const visit = [
+  ['Tell us what is bothering you', 'Pain, a chipped tooth, a question, or nothing at all. We ask about your health and any medicines you take.'],
+  ['We take a careful look', 'We check your teeth, gums and bite. If we need to see the roots, we take a small X-ray here in the clinic.'],
+  ['We explain what we found', 'In plain words, with your choices, what each one involves and what can safely wait.'],
+  ['You decide the next step', 'Once you know the options, you choose. If treatment needs more than one visit, we plan them with you.'],
+];
+---
+<Base title="Dentist in Jagatpura, Jaipur | Shvet Dental Clinic"
+  description="Shvet Dental is a dental clinic in Jagatpura, Jaipur, behind Capital Highstreet Mall. Open seven days, walk-ins welcome. Book your visit on WhatsApp.">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="scene">
+      <div class="wideshot" data-slow><Photo file="reception-sofa-mirror.jpg" alt="Reception at Shvet Dental, with a curved sofa, a tall wavy mirror and the clinic’s logo on a white wall" sizes="100vw" widths={[960, 1280, 1600, 2000, 2560]} quality={60} priority /></div>
+      <svg class="sweep" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M1002 322C958 298 908 306 862 332S762 372 690 360 548 346 508 408 512 548 474 622 382 734 388 838 426 948 408 1002H1002Z" />
+      </svg>
+      <svg class="hem" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C130 18 262 6 398 30S640 92 800 84 1046 12 1200 10s180 22 240 40V101H0Z" /></svg>
+    </div>
+    <div class="wrap copy">
+      <div class="words">
+        <h1 id="hero-title">Gentle, careful dentistry in Jagatpura</h1>
+        <p class="lead">Shvet Dental is a Jaipur clinic for children, adults and families. Dr. Suhani Singhal and Dr. Sourabh Sharma do every treatment themselves.</p>
+        <div class="actions" data-has-book>
+          <a class="btn" href="/book/">Book a visit</a>
+          <a class="btn btn--line" href={clinic.phones[0]!.href}>Call {clinic.phones[0]!.display}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip wrap" aria-label="Practical details">
+    <ul class="facts">
+      <li data-today><b>Open every day</b><span>{rows.map((r) => `${r.label.replace('Monday to Saturday', 'Mon to Sat').replace('Sunday', 'Sun')} ${r.time}`).join(', ')}</span></li>
+      <li><b>{clinic.address.landmark}</b><span><a href={clinic.mapUrl}>Get directions</a> to B-50, Shree Ram Vihar</span></li>
+      <li><b>Walk-ins welcome</b><span>Emergencies are seen during clinic hours</span></li>
+    </ul>
+  </section>
+
+  <section class="section wrap trio" aria-labelledby="trio-title">
+    <h2 id="trio-title">Root canals, wisdom teeth and aligners, explained</h2>
+    <article class="big">
+      <a class="photo" data-uncover style={`view-transition-name:photo-${rct.slug}`} href={pageUrl(rct)} tabindex="-1" aria-hidden="true"><Photo file={rct.image} alt="" sizes="(min-width: 62rem) 34rem, 92vw" /></a>
+      <h3><a href={pageUrl(rct)}>Root canal treatment</a></h3>
+      <p>Toothache that throbs or keeps you awake often means the soft centre of a tooth is infected. Root canal treatment cleans it out and seals it, so that your own tooth can stay.</p>
+      <div class="actions"><a class="btn btn--small" href={bookUrl(rct)}>Book this treatment</a><a class="more" href={pageUrl(rct)}>Read about root canals</a></div>
+    </article>
+    <article class="side one">
+      <a class="photo" data-uncover style={`view-transition-name:photo-${wisdom.slug}`} href={pageUrl(wisdom)} tabindex="-1" aria-hidden="true"><Photo file="wisdom-tooth-xray-detail.jpg" alt="" sizes="(min-width: 62rem) 15rem, 92vw" /></a>
+      <div>
+        <h3><a href={pageUrl(wisdom)}>Wisdom tooth removal</a></h3>
+        <p>Not every wisdom tooth needs to come out. We check how yours is growing, then tell you whether to leave it alone or remove it.</p>
+        <div class="actions"><a class="btn btn--small" href={bookUrl(wisdom)}>Book this treatment</a><a class="more" href={pageUrl(wisdom)}>Read about wisdom teeth</a></div>
+      </div>
+    </article>
+    <article class="side two">
+      <a class="photo" data-uncover style={`view-transition-name:photo-${aligners.slug}`} href={pageUrl(aligners)} tabindex="-1" aria-hidden="true"><Photo file={aligners.image} alt="" sizes="(min-width: 62rem) 15rem, 92vw" /></a>
+      <div>
+        <h3><a href={pageUrl(aligners)}>Aligners / Invisalign</a></h3>
+        <p>Clear trays that straighten teeth little by little. You take them out to eat and to brush, and wear them the rest of the time.</p>
+        <div class="actions"><a class="btn btn--small" href={bookUrl(aligners)}>Book this treatment</a><a class="more" href={pageUrl(aligners)}>Read about aligners</a></div>
+      </div>
+    </article>
+  </section>
+
+  <Wave />
+  <section class="mist all" aria-labelledby="all-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="all-title">Find what you need</h2>
+        <p class="lead">Sixteen treatments, grouped by the reason people come in. Not sure which one fits? <a href="/book/?treatment=not-sure#form">Ask us on WhatsApp</a>.</p>
+      </div>
+      <div class="groups">
+        {groups.map((g) => (
+          <div>
+            <h3 data-rule>{g.name}</h3>
+            <ul class="list">{treatments.filter((t) => t.group === g.id).map((t) => <li><a href={pageUrl(t)}>{t.short ?? t.name}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap inside" aria-labelledby="inside-title">
+    <div class="intro">
+      <h2 id="inside-title">Inside the clinic</h2>
+      <p class="lead">A bright reception with somewhere soft to sit, a separate room to talk things through, and the treatment room just beyond.</p>
+      <a class="more" href="/our-clinic/">Take the clinic tour</a>
+    </div>
+    <div class="photo p1" data-uncover><Photo file="reception-to-consultation-room.jpg" alt="Reception with its curved sofa and sage green desk, looking through to the glowing arch in the consultation room" sizes="(min-width: 62rem) 40rem, 92vw" /></div>
+    <div class="photo p2" data-uncover><Photo file="consultation-desk.jpg" alt="Consultation desk in front of a tall, softly lit arch" sizes="(min-width: 62rem) 26rem, 46vw" /></div>
+    <div class="photo p3" data-uncover><Photo file="treatment-room.jpg" alt="Treatment room with the dental chair, overhead light and storage along the wall" sizes="(min-width: 62rem) 50rem, 46vw" /></div>
+  </section>
+
+  <section class="wrap doctors" aria-labelledby="doctors-title">
+    <div class="intro">
+      <h2 id="doctors-title">The two dentists who will treat you</h2>
+      <p class="lead">Shvet Dental was founded by Dr. Suhani Singhal and Dr. Sourabh Sharma. They carry out all the treatments themselves, so the dentist who examines you knows your teeth from one visit to the next.</p>
+      <a class="more" href="/our-clinic/">Meet the doctors</a>
+    </div>
+    {doctors.map((d) => <ArchPortrait doctor={d} />)}
+  </section>
+
+  <section class="section wrap first" aria-labelledby="first-title">
+    <h2 id="first-title">What happens on a first visit</h2>
+    <div class="walk" data-steps data-gap="12">
+      <div class="track" data-track>
+        <svg class="trail" aria-hidden="true"><path /></svg><svg class="trail" aria-hidden="true"><path /></svg>
+        <ol class="steps" role="list">{visit.map(([t, p], i) => <li><b class="num" data-mark aria-hidden="true">{i + 1}</b><div><h3>{t}</h3><p set:html={nb(p!)} /></div></li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap ask" aria-labelledby="ask-title">
+    <div class="intro">
+      <h2 id="ask-title">Good to know before you come</h2>
+      <a class="more" href="/faqs/">See all questions</a>
+    </div>
+    <Faqs items={homeFaqs} />
+  </section>
+
+  <div class="gapwave"><Wave /></div>
+  <section class="mist find" aria-labelledby="find-title">
+    <div class="wrap grid">
+      <div>
+        <h2 id="find-title">Come and see us</h2>
+        <address class="lead">{clinic.address.street}, {clinic.address.city}, {clinic.address.region} {clinic.address.postcode}<br />{clinic.address.landmark}</address>
+        <dl>{rows.map((r) => <div><dt>{r.label}</dt><dd>{r.time}</dd></div>)}</dl>
+        <p>On-site and free street parking. Cash, cards and UPI accepted.</p>
+        <div class="actions">
+          <a class="btn" href="/book/">Book a visit</a>
+          {clinic.phones.map((p) => <a class="more" href={p.href}>{p.display}</a>)}
+        </div>
+        <a class="more reviews" href={clinic.mapUrl}>Read our reviews on Google</a>
+      </div>
+      <MapPreview />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { clock, hoursFor, istNow, weekday } from '../lib/hours.ts';
+  const el = document.querySelector('[data-today]');
+  const now = istNow();
+  const h = hoursFor(weekday(now.iso));
+  if (el && h) {
+    const open = now.minutes >= h.open && now.minutes < h.close;
+    const label = open ? `Open now until ${clock(h.close)}` : now.minutes < h.open ? `Opens today at ${clock(h.open)}` : 'Closed for today';
+    const tomorrow = hoursFor((weekday(now.iso) + 1) % 7);
+    el.querySelector('b')!.textContent = label;
+    el.querySelector('span')!.textContent = now.minutes >= h.close && tomorrow ? `Open tomorrow, ${clock(tomorrow.open)} – ${clock(tomorrow.close)}` : `Today’s hours: ${clock(h.open)} – ${clock(h.close)}`;
+  }
+</script>
+
+<style>
+  /* Hero: the mirror's wave sweeps in from the right and carries the words. */
+  .hero { position: relative; }
+  .scene { position: relative; overflow: hidden; }
+  .wideshot, .wideshot :global(picture), .wideshot :global(img) { width: 100%; height: 100%; }
+  .wideshot :global(img) { object-fit: cover; }
+  .sweep, .hem { position: absolute; fill: #fff; }
+  .words h1 { margin-bottom: 1.1rem; }
+  .words .actions { margin-top: 1.75rem; }
+
+  @media (max-width: 61.99rem) {
+    .scene { height: clamp(15rem, 70vw, 34rem); }
+    .wideshot :global(img) { object-position: 38% 30%; }
+    .sweep { display: none; }
+    .hem { inset: auto 0 -1px; width: 100%; height: clamp(2.5rem, 11vw, 5rem); }
+    .copy { padding-top: 0.5rem; }
+    .words .actions { gap: 0.6rem; margin-top: 1.4rem; }
+    .words h1 { font-size: clamp(2.05rem, 10.5vw, 4rem); }
+    .words .btn { padding-inline: 1.15rem; }
+  }
+  @media (min-width: 62rem) {
+    .hero { --hero: clamp(39rem, calc(100svh - var(--header) - 5.5rem), 56rem); height: var(--hero); }
+    .scene { position: absolute; inset: 0; }
+    .wideshot :global(img) { object-position: 0 0; }
+    /* The wave's top edge always clears the logo on the wall, which grows with the screen width. */
+    .sweep { --top: max(0px, calc((15.7vw - 0.31 * var(--hero)) / 0.66)); top: var(--top); left: 0; width: 100%; height: calc(var(--hero) - var(--top) + 1px); }
+    .hem { display: none; }
+    .copy { position: relative; display: flex; justify-content: flex-end; align-items: flex-end; height: 100%; padding-bottom: clamp(1rem, 4vh, 3.5rem); }
+    .words { width: 47%; }
+    .words h1 { font-size: clamp(2.9rem, 1.1rem + 3.4vw, 4.25rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 62rem) {
+    .sweep { animation: sweep 1000ms var(--ease) both; }
+    .words { animation: words 700ms 260ms var(--ease) both; }
+    @keyframes sweep { from { transform: translate(7%, 9%); } }
+    @keyframes words { from { opacity: 0; } }
+  }
+
+  .facts { display: grid; gap: 1.1rem var(--gap); padding-block: 1.75rem; border-block: 1px solid var(--line); margin-top: 2rem; }
+  .facts b { display: block; font-weight: 600; }
+  .facts a { display: inline-block; padding-block: 0.2rem; }
+  .facts span { color: var(--muted); font-size: var(--step--1); }
+  @media (min-width: 48rem) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 62rem) { .facts { margin-top: 0; border-top: 0; } }
+
+  .trio { display: grid; gap: clamp(2.75rem, 5vw, 4rem) clamp(2rem, 6vw, 5.5rem); }
+  .trio h3 a { color: inherit; text-decoration: none; }
+  .trio h3 a:hover { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; }
+  .trio article p { margin-block: 0.7rem 1.1rem; color: var(--muted); }
+  .trio .photo { display: block; }
+  .trio .photo :global(img) { transition: transform 500ms var(--ease); }
+  .trio article:has(h3 a:hover) .photo :global(img), .trio .photo:hover :global(img) { transform: scale(1.025); }
+  .big .photo { aspect-ratio: 5 / 5.4; margin-bottom: 1.6rem; }
+  .big .photo :global(img) { object-position: 50% 30%; }
+  .big h3 { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); }
+  .side .photo { aspect-ratio: 3 / 2; margin-bottom: 1.3rem; }
+  @media (min-width: 62rem) {
+    .trio { grid-template-columns: 1fr 1.12fr; grid-template-rows: auto auto 1fr; }
+    .trio h2 { grid-column: 2; }
+    .big { grid-column: 1; grid-row: 1 / span 3; }
+    .side { display: grid; grid-template-columns: 13.5rem 1fr; gap: 1.9rem; align-items: start; }
+    .side .photo { aspect-ratio: 4 / 5; margin: 0; }
+  }
+
+  .all { padding-block: clamp(1.5rem, 3vw, 3rem) var(--section); }
+  .all .head { display: grid; gap: 1rem var(--gap); margin-bottom: clamp(2.25rem, 4vw, 3.5rem); }
+  .groups { display: grid; gap: 2.25rem var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); }
+  .groups h3 { padding-bottom: 0.8rem; font-size: 1.625rem; }
+  .list { padding-top: 0.5rem; }
+  .list a { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.3rem; color: var(--ink); text-decoration: none; line-height: 1.35; }
+  .list a:hover { text-decoration: underline; text-decoration-color: var(--deep); }
+  @media (min-width: 62rem) { .all .head { grid-template-columns: 1fr 1.12fr; align-items: end; } }
+
+  .inside { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; }
+  .intro > * + * { margin-top: 1.1rem; }
+  .inside .intro, .p1 { grid-column: 1 / -1; }
+  .inside .intro { margin-bottom: 1rem; }
+  .p1 { aspect-ratio: 1.12; }
+  .p1 :global(img) { object-position: 0 0; }
+  .p2, .p3 { aspect-ratio: 4 / 5; }
+  .p2 :global(img) { object-position: 0 60%; }
+  .p3 :global(img) { object-position: 45% 50%; }
+  @media (min-width: 62rem) {
+    .inside { grid-template-columns: repeat(12, 1fr); gap: 1.75rem; }
+    .inside .intro { grid-column: 9 / -1; grid-row: 1; margin: 0; align-self: center; }
+    .p1 { grid-column: 1 / 9; grid-row: 1; aspect-ratio: 1.3; }
+    .p2 { grid-column: 1 / 5; aspect-ratio: auto; } .p3 { grid-column: 5 / -1; aspect-ratio: 1.55; }
+    .p2 { position: relative; } .p2 :global(img) { position: absolute; inset: 0; }
+  }
+
+  .doctors { display: grid; gap: 3rem var(--gap); justify-items: start; }
+  .doctors :global(.doctor) { width: min(100%, 17rem); margin-inline: auto; }
+  @media (min-width: 40rem) { .doctors { grid-template-columns: 1fr 1fr; } .doctors .intro { grid-column: 1 / -1; } }
+  @media (min-width: 62rem) {
+    .doctors { grid-template-columns: 1.35fr 1fr 1fr; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+    .doctors .intro { grid-column: auto; }
+    .doctors :global(.doctor) { width: 100%; }
+  }
+
+  .walk { margin-top: clamp(2rem, 4vw, 3.25rem); }
+  .track { position: relative; }
+  .steps { display: grid; gap: 2rem var(--gap); }
+  .steps li { position: relative; display: grid; grid-template-columns: 1.5rem 1fr; gap: 1.75rem; }
+  .num { justify-self: center; align-self: start; font: 600 2.75rem/0.9 var(--display); font-variant-numeric: lining-nums; color: var(--deep); }
+  .steps li:not(:last-child)::after { content: ''; position: absolute; top: 3.25rem; bottom: -1.25rem; left: calc(0.75rem - 1px); width: 2px; background: #cbd4c3; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.motion) .steps li::after { display: none; }
+    :global(.motion) .num { color: #87957f; transition: color 400ms var(--ease); }
+    :global(.motion) .on .num { color: var(--deep); }
+  }
+  .steps h3 { font-size: 1.5rem; }
+  .steps p { margin-top: 0.5rem; color: var(--muted); }
+  @media (min-width: 62rem) {
+    .steps { grid-template-columns: repeat(4, 1fr); }
+    .steps li { display: block; }
+    .num { display: block; justify-self: start; width: fit-content; margin-bottom: 1rem; font-size: 3.5rem; }
+    .steps li:not(:last-child)::after { inset: 1.55rem calc(0.75rem - var(--gap)) auto 2.75rem; width: auto; height: 2px; }
+  }
+  @media print { .steps li::after { display: none; } }
+
+  .ask { display: grid; gap: 1.75rem var(--gap); }
+  @media (min-width: 62rem) { .ask { grid-template-columns: 1fr 1.7fr; } }
+
+  .gapwave { margin-top: var(--section); }
+  .find { padding-block: clamp(1.5rem, 3vw, 3rem) var(--section); }
+  .grid { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: center; }
+  .find address { margin-block: 1.1rem 1.5rem; }
+  dl { border-top: 1px solid var(--brass); margin-bottom: 1.25rem; }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); } dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .find .actions { margin-top: 1.5rem; }
+  .reviews { font-weight: 400; margin-top: 0.5rem; }
+  @media (min-width: 62rem) { .grid { grid-template-columns: 1fr 1.25fr; } }
+</style>

@@ -1,0 +1,49 @@
+---
+import BookingForm from '../components/BookingForm.astro';
+import MapPreview from '../components/MapPreview.astro';
+import { clinic } from '../data/clinic';
+import Base from '../layouts/Base.astro';
+import { rows } from '../lib/hours';
+---
+<Base title="Book a Dentist near Capital Highstreet Mall | Shvet Dental" crumbs={[{ name: 'Home', href: '/' }, { name: 'Book a Visit', href: '/book/' }]}
+  description="Book a visit to Shvet Dental in Jagatpura, Jaipur, on WhatsApp. Find our phone numbers, opening hours, parking and directions near Capital Highstreet Mall.">
+  <div class="wrap page">
+    <div class="intro">
+      <h1><span class="no-print">Book a visit</span><span class="print">Visit Shvet Dental</span></h1>
+      <p class="lead no-print">Tell us what you need and when suits you. It takes about a minute.</p>
+    </div>
+    <BookingForm />
+    <aside aria-label="Contact and hours">
+      <section>
+        <h2>Rather talk?</h2>
+        {clinic.phones.map((p) => <a class="phone" href={p.href}>{p.display}</a>)}
+        <p class="quiet">Walk-ins are welcome, and we see emergencies during clinic hours. For severe swelling with trouble breathing or swallowing, go to a hospital immediately.</p>
+      </section>
+      <section>
+        <h2>Hours</h2>
+        <dl>{rows.map((r) => <div><dt>{r.label}</dt><dd>{r.time}</dd></div>)}</dl>
+      </section>
+      <section>
+        <h2>Where we are</h2>
+        <address>{clinic.address.street}, {clinic.address.city}, {clinic.address.region} {clinic.address.postcode}<br />{clinic.address.landmark}</address>
+        <p class="quiet">On-site and free street parking.</p>
+        <MapPreview />
+      </section>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .page { display: grid; gap: 2.25rem clamp(2rem, 6vw, 5rem); padding-block: 0.5rem var(--section); }
+  .intro .lead { margin-top: 0.9rem; }
+  aside { display: grid; gap: 2.5rem; align-content: start; }
+  aside h2 { font-size: var(--step-2); margin-bottom: 0.7rem; }
+  .phone { display: flex; align-items: center; min-height: 2.75rem; width: fit-content; font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .phone + p { margin-top: 0.6rem; }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; border-top: 1px solid var(--line); }
+  dt { color: var(--muted); } dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  address + p { margin-block: 0.4rem 1.25rem; }
+  @media (min-width: 62rem) { .page { grid-template-columns: 1.55fr 1fr; } .intro { grid-column: 1 / -1; } }
+  .print { display: none; }
+  @media print { .no-print { display: none; } .print { display: block; } .page { display: block; padding-block: 0; } aside { display: block; } aside section { margin-top: 1.25rem; break-inside: avoid; } dl { max-width: 24rem; } aside :global(.map) { max-width: 26rem; } }
+</style>

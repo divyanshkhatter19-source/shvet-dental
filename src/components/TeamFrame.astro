@@ -1,0 +1,51 @@
+---
+/** One wide frame for the team photo. With no photo yet, three lit arches and soft figures are drawn. */
+import Photo from './Photo.astro';
+import { team } from '../data/clinic';
+const order = ['', 'late', 'last'];
+const heads = [
+  { x: 236, y: 372, s: 0.9, skin: '#aab7a2', cloth: '#72826a', hair: 'M-74 8c-8-66 22-112 74-112s82 46 74 112c-2 40 6 78 14 104-22 10-44 2-50-14l-2-88c-24-8-46-24-58-46-8 18-18 34-30 42l-4 92c-6 16-28 24-50 14 24-26 34-64 32-104Z' },
+  { x: 432, y: 330, s: 1, skin: '#b6c2ae', cloth: '#55634e', hair: 'M-73 2c-10-62 18-104 74-104s80 42 72 104c-6-10-10-22-13-38-14-6-24-12-32-20-24 12-52 16-80 12-10 12-16 28-21 46Z' },
+  { x: 640, y: 352, s: 0.95, skin: '#a3b19b', cloth: '#8b9a83', hair: 'M-72 6c-10-64 18-108 72-108 14 0 26 3 36 8 10-26 46-22 48 4 2 20-14 32-32 28 18 20 24 44 20 68-10-20-22-34-38-44-30 16-60 18-88 8-8 10-14 22-18 36Z' },
+  { x: 846, y: 378, s: 0.88, skin: '#b0bda8', cloth: '#6f7f67', hair: 'M-73 2c-12-66 20-106 74-104 58 0 82 44 72 104-8-16-14-30-16-48-34 12-74 10-108-2-10 14-18 30-22 50Z' },
+];
+---
+<figure>
+  <div class="frame" data-light={team.photo ? undefined : ''}>
+    {team.photo ? <Photo file={team.photo} alt={team.alt} sizes="(min-width: 75rem) 75rem, 92vw" /> : (
+      <svg viewBox="0 0 1080 640" role="img" aria-label="Drawing of a small team standing in front of three softly lit arches" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <pattern id="t-ribs" width="13" height="40" patternUnits="userSpaceOnUse"><path fill="#ecc6a0" d="M0 0h13v40H0z"/><path fill="#f7dabb" d="M2 0h5v40H2z"/><path fill="#d7a97e" d="M11 0h2v40h-2z"/></pattern>
+          <radialGradient id="t-glow"><stop offset="0" stop-color="#f6d69e" stop-opacity=".75"/><stop offset="1" stop-color="#f6d69e" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path fill="#f4f2ec" d="M0 0h1080v640H0z" />
+        {[180, 540, 900].map((x, i) => <ellipse class:list={['lamp', order[i]]} cx={x} cy="330" rx="230" ry="370" fill="url(#t-glow)" />)}
+        {[180, 540, 900].map((x, i) => <><path fill="#fdeecb" d={`M${x - 142} 640V206c0-90 64-150 142-150s142 60 142 150v434z`} /><path fill="url(#t-ribs)" d={`M${x - 130} 640V206c0-82 58-138 130-138s130 56 130 138v434z`} /><path class:list={['dim', order[i]]} d={`M${x - 142} 640V206c0-90 64-150 142-150s142 60 142 150v434z`} /></>)}
+        {heads.map((h) => (
+          <g transform={`translate(${h.x} ${h.y}) scale(${h.s})`}>
+            <path fill={h.cloth} d="M-150 330c0-116 14-176 74-200 34-12 56-18 66-34h20c10 16 32 22 66 34 60 24 74 84 74 200z" />
+            <path fill={h.skin} d="M-34 40h68l5 62c0 26-18 44-39 44s-39-18-39-44z" />
+            <path fill="#55634e" opacity=".22" d="M-34 62c12 16 22 22 34 22s22-6 34-22l2 24c-10 16-22 24-36 24s-26-8-36-24z" />
+            <path fill={h.skin} d="M0-88c46 0 72 30 71 78-1 32-8 56-22 76-13 19-31 30-49 30s-36-11-49-30c-14-20-21-44-22-76-1-48 25-78 71-78z" />
+            <path fill="#4e5a48" d={h.hair} />
+            <path fill="none" stroke="#f7f7ec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8" d="M-46 122c10 26 26 44 46 60 20-16 36-34 46-60" />
+          </g>
+        ))}
+      </svg>
+    )}
+  </div>
+</figure>
+
+<style>
+  .frame { overflow: hidden; border-radius: 1.25rem; aspect-ratio: 1080 / 640; }
+  .dim { fill: #5a4630; opacity: 0; }
+  /* The arches light up left, centre, right. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.motion) .wait .lamp { opacity: 0; }
+    :global(.motion) .wait .dim { opacity: 0.2; }
+    :global(.motion) .go :is(.lamp, .dim) { transition: opacity var(--t-light) ease-in-out; }
+    :global(.motion) .go .late { transition-delay: 180ms; }
+    :global(.motion) .go .last { transition-delay: 360ms; }
+  }
+  .frame svg, .frame :global(picture), .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
+</style>

@@ -1,0 +1,54 @@
+---
+/** A light drawn map. Google Maps loads only when the visitor asks for it. */
+import streets from '../assets/map/jagatpura-streets.svg?url';
+import { clinic } from '../data/clinic';
+const embed = `https://www.google.com/maps?q=${clinic.geo.lat},${clinic.geo.lng}&z=16&output=embed`;
+---
+<div class="map" data-map data-src={embed}>
+  <div class="frame">
+    <img src={streets} alt="Street map of the area around Shvet Dental in Jagatpura" width="960" height="600" loading="lazy" />
+    <span class="pin" aria-hidden="true"><svg viewBox="0 0 40 52" width="40" height="52"><path fill="#55634e" stroke="#fff" stroke-width="2" d="M20 51C9 36 1 28 1 19a19 19 0 0 1 38 0c0 9-8 17-19 32Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m12.500 17.500 6 9.500c2-6.500 5-11.500 10-15.500"/></svg><b>Shvet Dental</b></span>
+  </div>
+  <div class="under">
+    <div class="actions">
+      <a class="btn btn--small" href={clinic.mapUrl}>Get directions</a>
+      <button class="btn btn--small btn--line" type="button" hidden>Load Google map</button>
+    </div>
+    <p class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    const button = map.querySelector('button')!;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = map.dataset.src!;
+      f.title = 'Google map showing Shvet Dental';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.style.opacity = '0';
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = 'Loading map';
+      f.addEventListener('load', () => {
+        map.querySelectorAll('.frame > :not(iframe)').forEach((el) => el.remove());
+        f.style.opacity = '';
+        button.remove();
+        f.focus();
+      }, { once: true });
+      map.querySelector('.frame')!.append(f);
+    });
+  });
+</script>
+
+<style>
+  .frame { position: relative; aspect-ratio: 8 / 5; overflow: hidden; border-radius: 1.25rem; background: #e6ebdf; }
+  .frame img, .frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .frame :global(iframe) { transition: opacity 220ms var(--ease); }
+  .pin { position: absolute; left: 50%; top: 50%; translate: -20px -100%; display: flex; align-items: center; gap: 0.5rem; }
+  .pin b { padding: 0.3rem 0.8rem; border-radius: 99px; background: #fff; font-size: var(--step--1); font-weight: 600; white-space: nowrap; }
+  .under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1.5rem; margin-top: 1rem; }
+  .credit { font-size: 0.8125rem; color: var(--muted); }
+  .credit a { color: inherit; }
+</style>

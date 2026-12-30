@@ -1,0 +1,36 @@
+---
+import { clinic } from '../data/clinic';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Privacy: How We Handle Your Details | Shvet Dental" crumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy/' }]}
+  description="How the Shvet Dental website handles your details. The booking form stores nothing. It prepares a WhatsApp message that you send to the clinic yourself.">
+  <div class="wrap text">
+    <h1>Privacy</h1>
+    <p class="lead">This website does not store the details you type into the booking form, and it does not use cookies.</p>
+
+    <h2>The booking form</h2>
+    <p>When you fill in the form, your browser turns your answers into a WhatsApp message on your own device. We ask for your name, mobile number, treatment, preferred date and time, and a note if you want to add one. Nothing reaches the clinic until you press Send in WhatsApp.</p>
+    <p>Pressing “Continue on WhatsApp” passes that message to WhatsApp so that it can open it for you. WhatsApp handles it under its own <a href="https://www.whatsapp.com/legal/privacy-policy">privacy policy</a>.</p>
+
+    <h2>What the clinic does with your message</h2>
+    <p>We use it to reply to you and arrange your visit. Please keep the note short, and leave out anything you would rather tell the dentist in person.</p>
+    <p>You can ask us to correct or delete the details you sent. Call {clinic.phones[0]!.display} or message us on WhatsApp.</p>
+
+    <h2>The map</h2>
+    <p>The map you see first is a drawing stored on this website. Google Maps loads only if you press “Load Google map”. Google then receives technical details such as your IP address, under its own <a href="https://policies.google.com/privacy">privacy policy</a>.</p>
+
+    <h2>Hosting and links</h2>
+    <p>The company that hosts this website, Cloudflare, processes basic technical data such as your IP address to deliver the pages and keep them secure. We do not use advertising or visitor tracking. Links to Google, WhatsApp and Instagram take you to services with their own policies.</p>
+
+    <p class="quiet">Last updated in December 2026.</p>
+  </div>
+</Base>
+
+<style>
+  .text { padding-block: 1rem var(--section); }
+  .text > :not(h1) { max-width: 42rem; }
+  .lead { margin-top: 1.1rem; }
+  h2 { margin-top: 2.75rem; margin-bottom: 0.75rem; font-size: var(--step-2); }
+  p + p { margin-top: 1rem; }
+  .quiet { margin-top: 2.75rem !important; font-size: var(--step--1); }
+</style>

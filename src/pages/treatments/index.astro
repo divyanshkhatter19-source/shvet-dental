@@ -1,0 +1,135 @@
+---
+import Photo from '../../components/Photo.astro';
+import { bookUrl, groups, pageUrl, treatments } from '../../data/treatments';
+import { nb } from '../../lib/text';
+import Base from '../../layouts/Base.astro';
+
+// The three priority treatments and the check-up get a wide row of their own.
+const wide = (t: (typeof treatments)[number]) => t.priority || t.slug === 'advanced-dental-care';
+---
+<Base title="Dental Treatments in Jagatpura, Jaipur | Shvet Dental" crumbs={[{ name: 'Home', href: '/' }, { name: 'Treatments', href: '/treatments/' }]}
+  description="See the dental treatments at Shvet Dental in Jagatpura, Jaipur, from root canals and wisdom teeth to aligners, implants, cleaning and children’s care.">
+  <div class="wrap intro">
+    <h1>Treatments</h1>
+    <p class="lead">Here is what each treatment is for, in plain words. If you are not sure what you need, book a check-up and we will work it out together.</p>
+  </div>
+  <nav class="jumpbar" aria-label="Treatment groups"><div class="wrap"><ul class="jump">{groups.map((g) => <li><a href={`#${g.id}`}>{g.name}</a></li>)}</ul></div></nav>
+
+  {groups.map((g) => {
+    const list = treatments.filter((t) => t.group === g.id);
+    const rest = list.filter((t) => !wide(t));
+    return (
+      <section class="wrap group" id={g.id} aria-labelledby={`g-${g.id}`}>
+        <header data-rule><h2 id={`g-${g.id}`}>{g.name}</h2><p class="lead">{g.intro}</p></header>
+        {list.filter(wide).map((t) => (
+          <article id={t.slug} class="lead-item">
+            <div class="photo" style={`--focus:${t.focus ?? '50% 50%'}${t.priority ? `;view-transition-name:photo-${t.slug}` : ''}`}><Photo file={t.image} alt={t.alt} sizes="(min-width: 62rem) 38rem, 92vw" /></div>
+            <div>
+              <h3>{t.name}</h3>
+              <p set:html={nb(t.text)} />
+              <div class="actions">
+                <a class="btn" href={bookUrl(t)} aria-label={`Book this treatment: ${t.name}`}>Book this treatment</a>
+                {t.priority && <a class="more" href={pageUrl(t)} >{({ 'root-canal-treatment': 'Read about root canals', 'wisdom-tooth-removal': 'Read about wisdom teeth' } as Record<string, string>)[t.slug] ?? 'Read about aligners'}</a>}
+              </div>
+            </div>
+          </article>
+        ))}
+        <div class:list={['rest', rest.length === 3 ? 'three' : 'pairs']}>
+          {rest.map((t) => (
+            <article id={t.slug}>
+              <div class="photo" style={t.focus && `--focus:${t.focus}`}><Photo file={t.image} alt={t.alt} sizes="(min-width: 62rem) 23rem, 92vw" /></div>
+              <div class="body">
+                <h3>{t.name}</h3>
+                <p set:html={nb(t.text)} />
+                <a class="btn btn--small btn--line" href={bookUrl(t)} aria-label={`Book this treatment: ${t.name}`}>Book this treatment</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+  <p class="wrap note quiet">This page is general information, not a diagnosis. Your dentist will advise you after an examination. Apart from the photo of our dental chair, the pictures here are for illustration and do not show our patients or team.</p>
+</Base>
+
+<script>
+  // Mark the group being read, and slide the underline to it. The line sits 38% down the screen.
+  const bar = document.querySelector<HTMLElement>('.jump')!;
+  const links = [...bar.querySelectorAll('a')];
+  let on: HTMLAnchorElement | undefined;
+  const mark = (next = on) => {
+    links.forEach((a) => (a === next ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (next) {
+      bar.style.setProperty('--x', `${next.offsetLeft}px`);
+      bar.style.setProperty('--w', String(next.offsetWidth));
+      if (next !== on) bar.scrollTo({ left: next.offsetLeft - (bar.clientWidth - next.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+    bar.toggleAttribute('data-on', !!next);
+    on = next;
+  };
+  // Safari does not focus a tapped link, so the smooth scroll is switched on by hand for a moment.
+  bar.addEventListener('click', () => {
+    document.documentElement.classList.add('glide');
+    setTimeout(() => document.documentElement.classList.remove('glide'), 1000);
+  });
+  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const link = links.find((a) => a.hash === `#${e.target.id}`);
+    if (e.isIntersecting) mark(link);
+    else if (link === links[0] && link === on && e.boundingClientRect.top > 0) { on = undefined; mark(); }
+  }), { rootMargin: '-38% 0px -62%' });
+  document.querySelectorAll('.group').forEach((g) => spy.observe(g));
+  new ResizeObserver(() => mark()).observe(bar);
+</script>
+
+<style>
+  .intro { padding-block: 1rem 1.25rem; }
+  .intro .lead { margin-top: 1.1rem; }
+  /* The page already keeps the header's height free above a target; this adds the bar's. */
+  .jumpbar, .group, article { --jump: 3.25rem; }
+  .jumpbar { position: sticky; top: var(--header); z-index: 10; margin-bottom: clamp(2.5rem, 5vw, 4rem); background: #fff; border-bottom: 1px solid var(--line); }
+  /* Header and bar read as one, so the header gives up its own line and shadow here. */
+  :global(body:has(.jumpbar) .moved) { border-color: transparent !important; box-shadow: none !important; }
+  .jump { position: relative; display: flex; gap: 0 clamp(1.5rem, 3vw, 2.5rem); height: var(--jump); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .jump li { flex: none; }
+  .jump a { display: flex; align-items: center; height: 100%; font-weight: 600; text-decoration: none; }
+  .jump a[aria-current] { color: var(--ink); }
+  .jump a:focus-visible { outline-offset: -4px; }
+  .jump::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: 3px; background: var(--deep); transform-origin: 0 50%; transform: translateX(var(--x, 0)) scaleX(var(--w, 0)); opacity: 0; transition: transform 350ms var(--ease), opacity var(--fast) var(--ease); }
+  .jump[data-on]::after { opacity: 1; }
+  .group { scroll-margin-top: var(--jump); }
+  .group + .group { scroll-margin-top: calc(var(--jump) + 0.75rem - var(--section)); }
+  .group + .group { padding-top: var(--section); }
+  .group > header { display: grid; gap: 0.5rem var(--gap); padding-bottom: 1.25rem; }
+  article { scroll-margin-top: calc(var(--jump) + 0.5rem); }
+  .photo :global(img) { object-position: var(--focus, 50% 50%); }
+  .lead-item { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); align-items: center; padding-top: clamp(2.25rem, 5vw, 4.5rem); }
+  .lead-item .photo { aspect-ratio: 1.43; }
+  .lead-item h3 { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); }
+  article p { margin-block: 0.8rem 1.4rem; color: var(--muted); }
+  .rest { display: grid; gap: 3rem var(--gap); padding-top: clamp(2.25rem, 6vw, 5rem); }
+  .rest .photo { width: 100%; aspect-ratio: 3 / 2; margin-bottom: 1.3rem; }
+  .rest h3 { font-size: 1.75rem; }
+  .rest .body { display: flex; flex-direction: column; align-items: flex-start; }
+  .note { padding-block: 3.5rem var(--section); font-size: var(--step--1); }
+  .note { max-width: calc(var(--page) + 2 * var(--side)); }
+  @media (max-width: 47.99rem) {
+    /* The row runs to the screen's edges, so a cut-off name shows there is more. */
+    .jumpbar .wrap { padding-inline: 0; }
+    .jump { padding-inline: var(--side) !important; }
+  }
+  @media (min-width: 40rem) and (max-width: 61.99rem) {
+    .rest article { display: grid; grid-template-columns: 15rem 1fr; gap: 1.75rem; }
+    .rest .photo { aspect-ratio: 4 / 3; margin: 0; }
+  }
+  @media (min-width: 62rem) {
+    .group > header { grid-template-columns: 1fr 1fr; align-items: end; }
+    .lead-item { grid-template-columns: 1.15fr 1fr; }
+    .lead-item:nth-of-type(even) { grid-template-columns: 1fr 1.15fr; }
+    .lead-item:nth-of-type(even) .photo { order: 2; }
+    .three { grid-template-columns: repeat(3, 1fr); }
+    .three article { display: flex; flex-direction: column; }
+    .three .body { flex: 1; }
+    .three .btn { margin-top: auto; }
+    .pairs { grid-template-columns: 1fr 1fr; gap: 3.5rem clamp(2.5rem, 5vw, 4.5rem); }
+  }
+</style>

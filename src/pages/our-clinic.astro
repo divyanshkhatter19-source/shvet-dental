@@ -1,0 +1,88 @@
+---
+import ArchPortrait from '../components/ArchPortrait.astro';
+import Photo from '../components/Photo.astro';
+import TeamFrame from '../components/TeamFrame.astro';
+import Tour from '../components/Tour.astro';
+import Wave from '../components/Wave.astro';
+import { clinic, doctors } from '../data/clinic';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Dr. Suhani Singhal, Dr. Sourabh Sharma | Shvet Dental" crumbs={[{ name: 'Home', href: '/' }, { name: 'Our Clinic', href: '/our-clinic/' }]}
+  description="Meet Dr. Suhani Singhal and Dr. Sourabh Sharma, the dentists at Shvet Dental, and look around our dental clinic in Jagatpura, Jaipur, before you visit.">
+  <div class="wrap top">
+    <h1>A calm place to look after your teeth</h1>
+    <p class="lead">We examine first, explain what we see in plain words, and let you decide. Nobody should have to agree to a treatment they do not understand, so please ask us anything.</p>
+  </div>
+
+  <section class="wrap doctors" aria-labelledby="doctors">
+    <div class="intro">
+      <h2 id="doctors">Your dentists</h2>
+      <p>Dr. Suhani Singhal and Dr. Sourabh Sharma founded Shvet Dental together. They see children, adults and families, and they carry out every treatment themselves.</p>
+      <p>That means you talk to the dentist who will treat you, from the first look to the last visit.</p>
+      <a class="btn" href="/book/">Book a visit</a>
+    </div>
+    {doctors.map((d) => <ArchPortrait doctor={d} sizes="(min-width: 62rem) 21rem, (min-width: 40rem) 40vw, 72vw" />)}
+  </section>
+
+  <div class="gap"><Wave /></div>
+  <section class="mist look" aria-labelledby="tour">
+    <div class="wrap">
+      <div class="head"><h2 id="tour">Look around</h2><p class="lead">These are photos of our own clinic. Open any of them to see it larger.</p></div>
+      <Tour />
+      <p class="clean">Instruments are cleaned and sterilised between patients.</p>
+    </div>
+  </section>
+
+  <section class="section wrap xray" id="x-ray" aria-labelledby="xray">
+    <div class="photo"><Photo file="xray-unit.jpg" alt="Small handheld dental X-ray unit on the counter in the treatment room" sizes="(min-width: 62rem) 30rem, 92vw" /></div>
+    <div>
+      <h2 id="xray">X-rays during your visit</h2>
+      <p>Some problems cannot be seen by looking. A small dental X-ray, called an IOPA, shows one or two teeth at a time, with their roots, the bone around them and the areas between teeth. Because we do this in the clinic, your dentist can look at it with you during the same visit.</p>
+      <p>We take one only when it helps us advise you. Please tell us first if you are or might be pregnant.</p>
+    </div>
+  </section>
+
+  <section class="wrap team" aria-labelledby="team">
+    <div><h2 id="team">The people around you</h2><p>Our team helps you settle in, answers your questions and keeps your visit running smoothly.</p></div>
+    <TeamFrame />
+  </section>
+
+  <section class="dark end">
+    <div class="wrap">
+      <h2>Come and see it for yourself</h2>
+      <address>{clinic.address.street}, {clinic.address.city}, {clinic.address.region} {clinic.address.postcode}<br />{clinic.address.landmark}</address>
+      <div class="actions"><a class="btn btn--cream" href="/book/">Book a visit</a><a class="more" href={clinic.mapUrl}>Get directions</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { display: grid; gap: 1.25rem clamp(2rem, 6vw, 5rem); padding-block: 1rem clamp(3rem, 6vw, 5.5rem); align-items: end; }
+  h2 { margin-bottom: 1rem; }
+  p + p { margin-top: 1rem; }
+  .doctors { display: grid; gap: 3rem var(--gap); }
+  .doctors .btn { margin-top: 1.75rem; }
+  .doctors .intro p, .xray p, .team p { color: var(--muted); }
+  .doctors :global(.doctor) { width: min(100%, 19rem); margin-inline: auto; }
+  .gap { margin-top: var(--section); }
+  .look { padding-block: clamp(1.5rem, 3vw, 3rem) var(--section); }
+  .head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .head h2 { margin: 0 0 0.75rem; }
+  .clean { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+  .xray { display: grid; gap: 2rem clamp(2rem, 6vw, 5.5rem); align-items: center; }
+  .xray .photo { aspect-ratio: 1045 / 925; }
+  .team { display: grid; gap: 2rem; padding-bottom: var(--section); }
+  .end { background: var(--deep); color: #fff; padding-block: clamp(3rem, 6vw, 5rem); }
+  .end h2 { color: var(--cream); }
+  .end .actions { margin-top: 1.6rem; }
+  .end .more { color: #fff; text-decoration-color: rgb(255 255 255 / 0.5); }
+  @media (min-width: 40rem) { .doctors { grid-template-columns: 1fr 1fr; } .doctors .intro { grid-column: 1 / -1; } }
+  @media (min-width: 62rem) {
+    .top { grid-template-columns: 1.25fr 1fr; }
+    .doctors { grid-template-columns: 1.15fr 1fr 1fr; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+    .doctors .intro { grid-column: auto; }
+    .doctors :global(.doctor) { width: 100%; }
+    .xray { grid-template-columns: 1fr 1.2fr; }
+    .team { grid-template-columns: 1fr 2fr; align-items: center; gap: clamp(2rem, 5vw, 4.5rem); }
+  }
+</style>

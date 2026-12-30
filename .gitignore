@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.DS_Store
+# Client originals and brief stay out of the repo. Edited copies the site uses live in src/assets.
+client-assets/
+PROMPT.md
+# Local test output
+test-output/
+.claude/

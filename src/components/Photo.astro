@@ -1,0 +1,19 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { file: string; alt: string; sizes: string; widths?: number[]; priority?: boolean; class?: string; quality?: number }
+const { file, alt, sizes, widths = [320, 480, 640, 800, 1080, 1400], priority = false, class: cls, quality = 62 } = Astro.props;
+
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/{clinic,treatments}/*.jpg', { eager: true });
+const drawings = import.meta.glob<string>('../assets/drawings/*.svg', { eager: true, query: '?url&no-inline', import: 'default' });
+const drawing = Object.entries(drawings).find(([p]) => p.endsWith(`/${file}`))?.[1];
+const src = Object.entries(all).find(([p]) => p.endsWith(`/${file}`))?.[1].default;
+if (!src && !drawing) throw new Error(`Photo not found: ${file}`);
+const use = src ? [...new Set([...widths.filter((w) => w < src.width), Math.min(src.width, Math.max(...widths))])] : [];
+---
+{drawing && <img src={drawing} alt={alt} width="900" height="600" loading="lazy" decoding="async" class={cls} />}
+{src && (
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={use} sizes={sizes} quality={quality}
+    loading={priority ? 'eager' : 'lazy'} decoding={priority ? 'sync' : 'async'} fetchpriority={priority ? 'high' : 'auto'} class={cls} />
+)}

@@ -1,0 +1,11 @@
+{
+  // Static files only. There is no Worker script, so requests are free and unlimited.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shvet-dental",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
