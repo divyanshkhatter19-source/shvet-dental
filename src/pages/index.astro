@@ -27,18 +27,20 @@ const visit = [
   <section class="hero" aria-labelledby="hero-title">
     <div class="scene">
       <div class="wideshot" data-slow><Photo file="reception-sofa-mirror.jpg" alt="Reception at Shvet Dental, with a curved sofa, a tall wavy mirror and the clinic’s logo on a white wall" sizes="100vw" widths={[960, 1280, 1600, 2000, 2560]} quality={60} priority /></div>
+      <svg class="hem" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C130 18 262 6 398 30S640 92 800 84 1046 12 1200 10s180 22 240 40V101H0Z" /></svg>
+    </div>
+    <div class="copy">
       <svg class="sweep" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         <path d="M1002 322C958 298 908 306 862 332S762 372 690 360 548 346 508 408 512 548 474 622 382 734 388 838 426 948 408 1002H1002Z" />
       </svg>
-      <svg class="hem" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C130 18 262 6 398 30S640 92 800 84 1046 12 1200 10s180 22 240 40V101H0Z" /></svg>
-    </div>
-    <div class="wrap copy">
-      <div class="words">
-        <h1 id="hero-title">Gentle, careful dentistry in Jagatpura</h1>
-        <p class="lead">Shvet Dental is a Jaipur clinic for children, adults and families. Dr. Suhani Singhal and Dr. Sourabh Sharma do every treatment themselves.</p>
-        <div class="actions" data-has-book>
-          <a class="btn" href="/book/">Book a visit</a>
-          <a class="btn btn--line" href={clinic.phones[0]!.href}>Call {clinic.phones[0]!.display}</a>
+      <div class="wrap">
+        <div class="words">
+          <h1 id="hero-title">Gentle, careful dentistry in Jagatpura</h1>
+          <p class="lead">Shvet Dental is a Jaipur clinic for children, adults and families. Dr.&nbsp;Suhani Singhal and Dr.&nbsp;Sourabh Sharma do every treatment themselves.</p>
+          <div class="actions">
+            <a class="btn" href="/book/" data-has-book>Book a visit</a>
+            <a class="btn btn--line" href={clinic.phones[0]!.href}>Call {clinic.phones[0]!.display}</a>
+          </div>
         </div>
       </div>
     </div>
@@ -56,14 +58,14 @@ const visit = [
     <h2 id="trio-title">Root canals, wisdom teeth and aligners, explained</h2>
     <article class="big">
       <a class="photo" data-uncover style={`view-transition-name:photo-${rct.slug}`} href={pageUrl(rct)} tabindex="-1" aria-hidden="true"><Photo file={rct.image} alt="" sizes="(min-width: 62rem) 34rem, 92vw" /></a>
-      <h3><a href={pageUrl(rct)}>Root canal treatment</a></h3>
+      <h3><a class="draw" href={pageUrl(rct)}>Root canal treatment</a></h3>
       <p>Toothache that throbs or keeps you awake often means the soft centre of a tooth is infected. Root canal treatment cleans it out and seals it, so that your own tooth can stay.</p>
       <div class="actions"><a class="btn btn--small" href={bookUrl(rct)}>Book this treatment</a><a class="more" href={pageUrl(rct)}>Read about root canals</a></div>
     </article>
     <article class="side one">
       <a class="photo" data-uncover style={`view-transition-name:photo-${wisdom.slug}`} href={pageUrl(wisdom)} tabindex="-1" aria-hidden="true"><Photo file="wisdom-tooth-xray-detail.jpg" alt="" sizes="(min-width: 62rem) 15rem, 92vw" /></a>
       <div>
-        <h3><a href={pageUrl(wisdom)}>Wisdom tooth removal</a></h3>
+        <h3><a class="draw" href={pageUrl(wisdom)}>Wisdom tooth removal</a></h3>
         <p>Not every wisdom tooth needs to come out. We check how yours is growing, then tell you whether to leave it alone or remove it.</p>
         <div class="actions"><a class="btn btn--small" href={bookUrl(wisdom)}>Book this treatment</a><a class="more" href={pageUrl(wisdom)}>Read about wisdom teeth</a></div>
       </div>
@@ -71,7 +73,7 @@ const visit = [
     <article class="side two">
       <a class="photo" data-uncover style={`view-transition-name:photo-${aligners.slug}`} href={pageUrl(aligners)} tabindex="-1" aria-hidden="true"><Photo file={aligners.image} alt="" sizes="(min-width: 62rem) 15rem, 92vw" /></a>
       <div>
-        <h3><a href={pageUrl(aligners)}>Aligners / Invisalign</a></h3>
+        <h3><a class="draw" href={pageUrl(aligners)}>Aligners / Invisalign</a></h3>
         <p>Clear trays that straighten teeth little by little. You take them out to eat and to brush, and wear them the rest of the time.</p>
         <div class="actions"><a class="btn btn--small" href={bookUrl(aligners)}>Book this treatment</a><a class="more" href={pageUrl(aligners)}>Read about aligners</a></div>
       </div>
@@ -89,7 +91,7 @@ const visit = [
         {groups.map((g) => (
           <div>
             <h3 data-rule>{g.name}</h3>
-            <ul class="list">{treatments.filter((t) => t.group === g.id).map((t) => <li><a href={pageUrl(t)}>{t.short ?? t.name}</a></li>)}</ul>
+            <ul class="list">{treatments.filter((t) => t.group === g.id).map((t) => <li><a href={pageUrl(t)}><span class="draw">{t.short ?? t.name}</span></a></li>)}</ul>
           </div>
         ))}
       </div>
@@ -110,7 +112,7 @@ const visit = [
   <section class="wrap doctors" aria-labelledby="doctors-title">
     <div class="intro">
       <h2 id="doctors-title">The two dentists who will treat you</h2>
-      <p class="lead">Shvet Dental was founded by Dr. Suhani Singhal and Dr. Sourabh Sharma. They carry out all the treatments themselves, so the dentist who examines you knows your teeth from one visit to the next.</p>
+      <p class="lead">Shvet Dental was founded by Dr.&nbsp;Suhani Singhal and Dr.&nbsp;Sourabh Sharma. They carry out all the treatments themselves, so the dentist who examines you knows your teeth from one visit to the next.</p>
       <a class="more" href="/our-clinic/">Meet the doctors</a>
     </div>
     {doctors.map((d) => <ArchPortrait doctor={d} />)}
@@ -144,7 +146,7 @@ const visit = [
         <p>On-site and free street parking. Cash, cards and UPI accepted.</p>
         <div class="actions">
           <a class="btn" href="/book/">Book a visit</a>
-          {clinic.phones.map((p) => <a class="more" href={p.href}>{p.display}</a>)}
+          <span class="phones">{clinic.phones.map((p) => <a class="more" href={p.href}>{p.display}</a>)}</span>
         </div>
         <a class="more reviews" href={clinic.mapUrl}>Read our reviews on Google</a>
       </div>
@@ -172,6 +174,8 @@ const visit = [
   .hero { position: relative; }
   .scene { position: relative; overflow: hidden; }
   .wideshot, .wideshot :global(picture), .wideshot :global(img) { width: 100%; height: 100%; }
+  /* The photo stops just above the foot of the white wave. Sharing that edge draws a thin line on some screens. */
+  .wideshot { height: calc(100% - 2px); overflow: hidden; }
   .wideshot :global(img) { object-fit: cover; }
   .sweep, .hem { position: absolute; fill: #fff; }
   .words h1 { margin-bottom: 1.1rem; }
@@ -183,20 +187,33 @@ const visit = [
     .sweep { display: none; }
     .hem { inset: auto 0 -1px; width: 100%; height: clamp(2.5rem, 11vw, 5rem); }
     .copy { padding-top: 0.5rem; }
-    .words .actions { gap: 0.6rem; margin-top: 1.4rem; }
+    .words .actions { margin-top: 1.4rem; }
     .words h1 { font-size: clamp(2.05rem, 10.5vw, 4rem); }
-    .words .btn { padding-inline: 1.15rem; }
+  }
+  /* On a phone both buttons still fit on one line. */
+  @media (max-width: 27.99rem) { .words .actions { gap: 0.6rem; } .words .btn { padding-inline: 1.15rem; } }
+  /* A phone on its side: a low strip of the photo, with the clinic's name on the wall, and the words soon after. */
+  @media (max-width: 61.99rem) and (max-height: 31.24rem) {
+    .scene { height: max(8.5rem, 45svh); }
+    .wideshot :global(img) { object-position: 38% 5%; }
+    .hem { height: 2.25rem; }
+    .words h1 { font-size: clamp(2.05rem, 5.4vw, 3rem); }
   }
   @media (min-width: 62rem) {
-    .hero { --hero: clamp(39rem, calc(100svh - var(--header) - 5.5rem), 56rem); height: var(--hero); }
+    .hero {
+      --hero: min(100svh - var(--header) - 5.5rem, 56rem, 70vw); /* a line of the opening hours shows below it; any taller cuts the logo off */
+      --up: clamp(0px, 15.7vw + 26.5rem - var(--hero), 2.6vw); /* in a low window the photo moves up a little */
+      --logo: calc(15.7vw - var(--up)); /* the foot of the logo on the wall, which grows with the screen width */
+      display: flex; flex-direction: column; justify-content: flex-end; min-height: var(--hero); overflow: clip;
+    }
     .scene { position: absolute; inset: 0; }
-    .wideshot :global(img) { object-position: 0 0; }
-    /* The wave's top edge always clears the logo on the wall, which grows with the screen width. */
-    .sweep { --top: max(0px, calc((15.7vw - 0.31 * var(--hero)) / 0.66)); top: var(--top); left: 0; width: 100%; height: calc(var(--hero) - var(--top) + 1px); }
+    .wideshot :global(img) { height: calc(100% + var(--up)); margin-top: calc(-1 * var(--up)); object-position: 0 0; }
     .hem { display: none; }
-    .copy { position: relative; display: flex; justify-content: flex-end; align-items: flex-end; height: 100%; padding-bottom: clamp(1rem, 4vh, 3.5rem); }
-    .words { width: 47%; }
-    .words h1 { font-size: clamp(2.9rem, 1.1rem + 3.4vw, 4.25rem); }
+    .copy { position: relative; margin-top: calc(var(--logo) + 3.5rem); padding-bottom: clamp(1rem, 4vh, 3.5rem); }
+    /* The wave's top edge clears the logo above it, and always goes around the words, however tall they are. */
+    .sweep { --top: max(0px, calc((var(--logo) - 0.31 * var(--hero)) / 0.66)); bottom: -1px; left: 0; width: 100%; height: calc(1px + max(var(--hero) - var(--top), (100% + 1.25rem) / 0.62)); }
+    .words { position: relative; width: 47%; margin-left: auto; }
+    .words h1 { font-size: clamp(2.9rem, min(1.1rem + 3.4vw, 8.6svh), 4.25rem); }
   }
   @media (prefers-reduced-motion: no-preference) and (min-width: 62rem) {
     .sweep { animation: sweep 1000ms var(--ease) both; }
@@ -213,12 +230,11 @@ const visit = [
   @media (min-width: 62rem) { .facts { margin-top: 0; border-top: 0; } }
 
   .trio { display: grid; gap: clamp(2.75rem, 5vw, 4rem) clamp(2rem, 6vw, 5.5rem); }
-  .trio h3 a { color: inherit; text-decoration: none; }
-  .trio h3 a:hover { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; }
+  .trio h3 a { color: inherit; text-decoration: none; padding-bottom: 0.04em; }
   .trio article p { margin-block: 0.7rem 1.1rem; color: var(--muted); }
   .trio .photo { display: block; }
-  .trio .photo :global(img) { transition: transform 500ms var(--ease); }
-  .trio article:has(h3 a:hover) .photo :global(img), .trio .photo:hover :global(img) { transform: scale(1.025); }
+  /* The photo, the name and "Read about" lead to the same page, so they light up together. */
+  @media (hover: hover) and (pointer: fine) { .trio article:has(a:not(.btn):hover) .draw { background-size: 100% 2px; } }
   .big .photo { aspect-ratio: 5 / 5.4; margin-bottom: 1.6rem; }
   .big .photo :global(img) { object-position: 50% 30%; }
   .big h3 { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); }
@@ -237,7 +253,7 @@ const visit = [
   .groups h3 { padding-bottom: 0.8rem; font-size: 1.625rem; }
   .list { padding-top: 0.5rem; }
   .list a { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.3rem; color: var(--ink); text-decoration: none; line-height: 1.35; }
-  .list a:hover { text-decoration: underline; text-decoration-color: var(--deep); }
+  .list span { padding-block: 0.15em; }
   @media (min-width: 62rem) { .all .head { grid-template-columns: 1fr 1.12fr; align-items: end; } }
 
   .inside { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; }
@@ -296,8 +312,9 @@ const visit = [
   .find address { margin-block: 1.1rem 1.5rem; }
   dl { border-top: 1px solid var(--brass); margin-bottom: 1.25rem; }
   dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
-  dt { color: var(--muted); } dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  dt { color: var(--muted); } dd { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .find .actions { margin-top: 1.5rem; }
+  .phones { display: flex; flex-wrap: wrap; gap: 0 1.4rem; } /* the two numbers keep together */
   .reviews { font-weight: 400; margin-top: 0.5rem; }
   @media (min-width: 62rem) { .grid { grid-template-columns: 1fr 1.25fr; } }
 </style>

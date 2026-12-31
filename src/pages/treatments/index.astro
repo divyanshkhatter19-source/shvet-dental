@@ -11,19 +11,19 @@ const wide = (t: (typeof treatments)[number]) => t.priority || t.slug === 'advan
   description="See the dental treatments at Shvet Dental in Jagatpura, Jaipur, from root canals and wisdom teeth to aligners, implants, cleaning and children’s care.">
   <div class="wrap intro">
     <h1>Treatments</h1>
-    <p class="lead">Here is what each treatment is for, in plain words. If you are not sure what you need, book a check-up and we will work it out together.</p>
+    <p class="lead" set:html={nb('Here is what each treatment is for, in plain words. If you are not sure what you need, book a check-up and we will work it out together.')} />
   </div>
-  <nav class="jumpbar" aria-label="Treatment groups"><div class="wrap"><ul class="jump">{groups.map((g) => <li><a href={`#${g.id}`}>{g.name}</a></li>)}</ul></div></nav>
+  <nav class="jumpbar" aria-label="Treatment groups"><div class="wrap"><ul class="jump">{groups.map((g) => <li><a class="draw" href={`#${g.id}`}>{g.name}</a></li>)}</ul></div></nav>
 
   {groups.map((g) => {
     const list = treatments.filter((t) => t.group === g.id);
     const rest = list.filter((t) => !wide(t));
     return (
       <section class="wrap group" id={g.id} aria-labelledby={`g-${g.id}`}>
-        <header data-rule><h2 id={`g-${g.id}`}>{g.name}</h2><p class="lead">{g.intro}</p></header>
+        <header data-rule><h2 id={`g-${g.id}`}>{g.name}</h2><p class="lead" set:html={nb(g.intro)} /></header>
         {list.filter(wide).map((t) => (
           <article id={t.slug} class="lead-item">
-            <div class="photo" style={`--focus:${t.focus ?? '50% 50%'}${t.priority ? `;view-transition-name:photo-${t.slug}` : ''}`}><Photo file={t.image} alt={t.alt} sizes="(min-width: 62rem) 38rem, 92vw" /></div>
+            <div class="photo" style={`--focus:${t.focus ?? '50% 50%'}${t.priority ? `;view-transition-name:photo-${t.slug}` : ''}`}><Photo file={t.image} alt={t.alt} sizes="(min-width: 62rem) 38rem, 92vw" priority={t === treatments[0]} /></div>
             <div>
               <h3>{t.name}</h3>
               <p set:html={nb(t.text)} />
@@ -56,14 +56,19 @@ const wide = (t: (typeof treatments)[number]) => t.priority || t.slug === 'advan
   // Mark the group being read, and slide the underline to it. The line sits 38% down the screen.
   const bar = document.querySelector<HTMLElement>('.jump')!;
   const links = [...bar.querySelectorAll('a')];
+  const groups = links.map((a) => document.querySelector(a.hash)!);
   let on: HTMLAnchorElement | undefined;
-  const mark = (next = on) => {
+  const mark = (next: typeof on) => {
     links.forEach((a) => (a === next ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    let left = 0; // above the first group the row goes back to its start
     if (next) {
-      bar.style.setProperty('--x', `${next.offsetLeft}px`);
-      bar.style.setProperty('--w', String(next.offsetWidth));
-      if (next !== on) bar.scrollTo({ left: next.offsetLeft - (bar.clientWidth - next.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      const { offsetLeft: x, offsetWidth: w } = next.parentElement!; // as wide as the words
+      bar.style.setProperty('--x', `${x}px`);
+      bar.style.setProperty('--w', String(w));
+      if (!on) void bar.offsetWidth; // the first time it fades in where it belongs, without sliding
+      left = x - (bar.clientWidth - w) / 2;
     }
+    if (next !== on) bar.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     bar.toggleAttribute('data-on', !!next);
     on = next;
   };
@@ -72,13 +77,14 @@ const wide = (t: (typeof treatments)[number]) => t.priority || t.slug === 'advan
     document.documentElement.classList.add('glide');
     setTimeout(() => document.documentElement.classList.remove('glide'), 1000);
   });
-  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
-    const link = links.find((a) => a.hash === `#${e.target.id}`);
-    if (e.isIntersecting) mark(link);
-    else if (link === links[0] && link === on && e.boundingClientRect.top > 0) { on = undefined; mark(); }
-  }), { rootMargin: '-38% 0px -62%' });
-  document.querySelectorAll('.group').forEach((g) => spy.observe(g));
-  new ResizeObserver(() => mark()).observe(bar);
+  // A group is passed while its top is above the line, however far someone jumps in one go.
+  const passed = new Set<Element>();
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? passed.add(e.target) : passed.delete(e.target)));
+    mark(links[groups.findLastIndex((g) => passed.has(g))]);
+  }, { rootMargin: '99999px 0px -62%' });
+  groups.forEach((g) => spy.observe(g));
+  new ResizeObserver(() => mark(on)).observe(bar);
 </script>
 
 <style>
@@ -88,14 +94,18 @@ const wide = (t: (typeof treatments)[number]) => t.priority || t.slug === 'advan
   .jumpbar, .group, article { --jump: 3.25rem; }
   .jumpbar { position: sticky; top: var(--header); z-index: 10; margin-bottom: clamp(2.5rem, 5vw, 4rem); background: #fff; border-bottom: 1px solid var(--line); }
   /* Header and bar read as one, so the header gives up its own line and shadow here. */
-  :global(body:has(.jumpbar) .moved) { border-color: transparent !important; box-shadow: none !important; }
-  .jump { position: relative; display: flex; gap: 0 clamp(1.5rem, 3vw, 2.5rem); height: var(--jump); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  @media not ((max-height: 31.24rem) and (min-width: 35rem)) { :global(body:has(.jumpbar) .plate) { border-color: transparent !important; box-shadow: none !important; } }
+  /* On a phone held sideways there is no height for both, and the bar scrolls away with the page. */
+  @media (max-height: 31.24rem) and (min-width: 35rem) { .jumpbar { position: static; } .group, article { --jump: 0rem; } }
+  .jump { position: relative; display: flex; gap: 0 clamp(1.5rem, 3vw, 2.5rem); height: var(--jump); margin-inline: -0.5rem; padding-inline: 0.5rem !important; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .jump li { flex: none; }
-  .jump a { display: flex; align-items: center; height: 100%; font-weight: 600; text-decoration: none; }
+  /* Each link is a little wider than its words, which leaves the focus ring room. The line height is a whole number
+     of pixels, or a name could be redrawn one pixel higher than its neighbours when the bar comes loose. */
+  .jump a { display: flex; align-items: center; height: 100%; margin-inline: -0.5rem; padding-inline: 0.5rem; background-origin: content-box; font-weight: 600; line-height: 1.5rem; text-decoration: none; }
   .jump a[aria-current] { color: var(--ink); }
   .jump a:focus-visible { outline-offset: -4px; }
-  .jump::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: 3px; background: var(--deep); transform-origin: 0 50%; transform: translateX(var(--x, 0)) scaleX(var(--w, 0)); opacity: 0; transition: transform 350ms var(--ease), opacity var(--fast) var(--ease); }
-  .jump[data-on]::after { opacity: 1; }
+  .jump::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; border-bottom: 3px solid var(--deep); transform-origin: 0 50%; transform: translateX(var(--x, 0)) scaleX(var(--w, 0)); opacity: 0; transition: opacity var(--fast) var(--ease); }
+  .jump[data-on]::after { opacity: 1; transition: transform 350ms var(--ease), opacity var(--fast) var(--ease); }
   .group { scroll-margin-top: var(--jump); }
   .group + .group { scroll-margin-top: calc(var(--jump) + 0.75rem - var(--section)); }
   .group + .group { padding-top: var(--section); }
@@ -115,7 +125,7 @@ const wide = (t: (typeof treatments)[number]) => t.priority || t.slug === 'advan
   @media (max-width: 47.99rem) {
     /* The row runs to the screen's edges, so a cut-off name shows there is more. */
     .jumpbar .wrap { padding-inline: 0; }
-    .jump { padding-inline: var(--side) !important; }
+    .jump { margin-inline: 0; padding-inline: var(--side) !important; }
   }
   @media (min-width: 40rem) and (max-width: 61.99rem) {
     .rest article { display: grid; grid-template-columns: 15rem 1fr; gap: 1.75rem; }

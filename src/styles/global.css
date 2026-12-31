@@ -30,6 +30,9 @@
   --bar: 0rem;
   --ease: cubic-bezier(0.25, 0.7, 0.3, 1);
   --fast: 180ms;
+  --draw: 240ms;
+  --hold: 0ms;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='394 200 250 256'%3E%3Cpath d='M636.8 207.8L611.3 216.3L594 225.3L571.8 241.7L556 258.3L539 281.5L527.3 300.7L511 331.3L482.7 389.7L467.5 359.5L445.8 321.8L416.2 277.2L398.5 253.8L433.2 329.2L477.3 431.7L486.3 449.5L490 449.5L492.7 445.3L563.8 290.7L580.8 259.7L590.8 246L604.7 231.7L617.5 221Z'/%3E%3C/svg%3E");
 
   /* Motion. The script is src/scripts/motion.ts. */
   --rise: 1rem;
@@ -41,10 +44,18 @@
   --t-page: 220ms;
 }
 @media (min-width: 62rem) { :root { --header: 5.5rem; } }
+/* A phone on its side, or a page zoomed far in, has little height. The header and the phone bar then take less of it.
+   The width is there so that a keyboard opening on an upright phone changes nothing. */
+@media (max-height: 31.24rem) and (min-width: 35rem), (max-height: 20rem) { :root { --header: 3.5rem; } }
+/* A pressed look outlasts the finger a little, so that a quick tap is seen. It also hides a blink:
+   iPhones let go of a link and press it again for one frame as a tap turns into a click. */
+@media (hover: none) { :root { --hold: 80ms; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { color-scheme: only light; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header) + 1.5rem); background: var(--white); }
+html { color-scheme: only light; accent-color: var(--deep); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header) + 1.5rem); background: var(--white); }
+/* The header is always on the screen, so tabbing to it must not scroll the page. */
+html:has(header.top :focus) { scroll-padding-top: 0; }
 /* Smooth only after someone uses the page itself, so that find-in-page, refresh and back land at once. */
 @media (prefers-reduced-motion: no-preference) { html:focus-within, html.glide { scroll-behavior: smooth; } }
 body {
@@ -58,6 +69,7 @@ img, picture, svg { display: block; max-width: 100%; }
 img { height: auto; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
+a, button, summary, label, input, select { touch-action: manipulation; }
 ul[class], ol[class] { list-style: none; padding: 0; }
 address { font-style: normal; }
 ::selection { background: #cdd8c3; color: var(--ink); }
@@ -74,13 +86,25 @@ h1 { font-size: var(--step-4); }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-2); line-height: 1.14; }
 p, li, address { text-wrap: pretty; }
+a[href^='tel:'] { white-space: nowrap; }
 p { max-width: 66ch; }
 .lead { font-size: var(--step-1); line-height: 1.6; color: var(--muted); }
 .quiet { color: var(--muted); }
 
-a { color: var(--deep); text-underline-offset: 0.22em; text-decoration-thickness: 1px; transition: color var(--fast) var(--ease), text-decoration-color var(--fast) var(--ease); }
-@media (hover: hover) { a:hover { color: var(--ink); text-decoration-thickness: 2px; } }
-a:active { color: var(--ink); }
+/*
+ * One language for every link. Under a mouse it turns ink and its line turns brass: a line that is
+ * already there grows, and one that is not draws itself in from the left (.draw). A press answers at
+ * once. Hover styles stay behind (hover: hover) and (pointer: fine), or they would stick after a tap.
+ */
+a { color: var(--deep); text-underline-offset: 0.22em; text-decoration-thickness: 1px; transition: color var(--fast) var(--ease), text-decoration-color var(--fast) var(--ease), text-decoration-thickness var(--fast) var(--ease); transition-delay: var(--hold); }
+a:where(:not(.btn)):active { color: var(--ink); text-decoration-thickness: 2px; transition: none; }
+.draw { background: linear-gradient(var(--brass) 0 0) 0 100% / 0 2px no-repeat; transition: background-size var(--draw) var(--ease) var(--hold); }
+a:active .draw, a.draw:active { background-size: 100% 2px; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  a:where(:not(.btn)):hover { color: var(--ink); text-decoration-color: var(--brass); text-decoration-thickness: 2px; }
+  .dark a:where(:not(.btn)):hover { color: #fff; text-decoration-color: currentColor; }
+  a:hover .draw, a.draw:hover { background-size: 100% 2px; }
+}
 :focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; border-radius: 4px; }
 .dark :focus-visible { outline-color: var(--cream); }
 
@@ -89,39 +113,69 @@ a:active { color: var(--ink); }
 .mist { background: var(--mist); }
 .stack > * + * { margin-top: 1.25rem; }
 
-/* --near (0 to 1), --x and --y are set by the script in Base.astro as a mouse comes close. */
+/*
+ * Buttons. As a mouse comes near, src/scripts/near.ts sets --near (0 to 1), a small lean (--x, --y)
+ * and where the light falls (--mx, --my). --fill, --light and --tone are all that differs by kind.
+ */
 .btn {
+  --fill: var(--deep); --light: 255 244 214; --lit: 0.16; --tone: 38 48 31; --toned: 0.16;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
   min-height: 3.25rem; padding: 0.7rem 1.7rem;
-  border: 1.5px solid var(--deep); border-radius: 99px;
-  background: var(--deep); background: color-mix(in srgb, var(--deep-dark) calc(var(--near, 0) * 55%), var(--deep)); color: #fff;
-  font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+  border: 1.5px solid transparent; border-radius: 99px;
+  background:
+    radial-gradient(circle 5.5rem at var(--mx, 50%) var(--my, 50%), rgb(var(--light) / calc(var(--near, 0) * var(--lit))), transparent) border-box,
+    linear-gradient(rgb(var(--tone) / calc(var(--near, 0) * var(--toned))) 0 0) border-box,
+    var(--fill);
+  color: #fff; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; text-decoration: none; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
   translate: var(--x, 0) var(--y, 0);
-  transition: translate 220ms var(--ease), background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), scale var(--fast) var(--ease);
+  transition-delay: var(--hold);
 }
-.btn--line { background: transparent; background: color-mix(in srgb, var(--mist) calc(var(--near, 0) * 70%), transparent); color: var(--deep); }
-.btn--cream { background: var(--cream); background: color-mix(in srgb, #fff calc(var(--near, 0) * 70%), var(--cream)); border-color: var(--cream); color: var(--ink); }
-@media (hover: hover) {
-  .btn:hover { background: var(--deep-dark); border-color: var(--deep-dark); color: #fff; box-shadow: 0 8px 20px -10px rgb(38 48 31 / 0.55); }
-  .btn--line:hover { background: var(--mist); color: var(--ink); border-color: var(--deep); box-shadow: none; }
-  .btn--cream:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.btn--line { --fill: transparent; --light: var(--bloom, 176 198 158); --lit: 0.55; --toned: 0; border-color: var(--deep); color: var(--deep); }
+.btn--cream { --fill: var(--cream); --light: 255 214 130; --lit: 0.3; --toned: 0; color: var(--ink); }
+.btn--round { --fill: #fff; width: 3rem; min-height: 3rem; padding: 0; }
+.btn--round svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { --fill: var(--deep-dark); box-shadow: 0 8px 20px -10px rgb(38 48 31 / 0.55); }
+  .btn--line:hover { --fill: var(--lift, var(--mist)); color: var(--ink); box-shadow: none; }
+  .btn--cream:hover { --fill: #fff; }
 }
-a.btn:active, .btn:active { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; transition-duration: 0ms; }
-a.btn--line:active, .btn--line:active { background: #d5decc; border-color: var(--deep); color: var(--ink); }
-a.btn--cream:active, .btn--cream:active { background: #dfe5d8; border-color: #dfe5d8; color: var(--ink); }
+/* On pale green a pale green hover would not show, so there the button turns white. */
+.mist { --lift: #fff; --bloom: 255 255 255; }
+.btn:active { --fill: var(--ink); scale: 0.975; box-shadow: none; transition: none; }
+.btn--line:active { --fill: #d5decc; color: var(--ink); }
+.btn--cream:active { --fill: #dfe5d8; }
 .btn:focus-visible { border-radius: 99px; }
-.btn:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
-.btn[aria-busy='true'] { opacity: 1; cursor: progress; }
+.btn:is(:disabled, [aria-disabled='true']) { opacity: 0.6; pointer-events: none; }
+.btn[aria-busy='true'] { opacity: 1; }
 .btn[aria-busy='true']::before { content: ''; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: turn 700ms linear infinite; }
+.btn[data-done]::before { content: ''; width: 1em; height: 1em; background: currentColor; mask: var(--tick) center / contain no-repeat; animation: tick var(--t-tick) var(--ease) both; }
+@media (forced-colors: active) { .btn[data-done]::before { forced-color-adjust: none; background: ButtonText; } }
 @keyframes turn { to { rotate: 1turn; } }
+@keyframes tick { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+/* Its own layer, always, so that the label never changes weight as the lean begins. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .btn { will-change: translate; } }
+@media (prefers-reduced-motion: reduce) { .btn[aria-busy='true']::before { display: none; } }
 .btn--small { min-height: 2.75rem; padding: 0.5rem 1.3rem; font-size: var(--step--1); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1.4rem; }
+/* On a phone two small buttons still fit side by side. */
+@media (max-width: 27.99rem) {
+  .actions:has(> .btn--small + .btn--small) { column-gap: 0.6rem; }
+  .btn--small:has(+ .btn--small), .btn--small + .btn--small { padding-inline: 1rem; }
+}
 .more { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 
 .photo { overflow: hidden; border-radius: 1.25rem; background: var(--mist); }
 
 .photo picture { width: 100%; height: 100%; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
+/* A photo inside a link moves a little closer while the link is under the mouse. */
+a .photo img, a.photo img { transition: transform 500ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { a:hover .photo img, a.photo:hover img, article:has(a:not(.btn):hover) a.photo img { transform: scale(1.025); } }
+a .photo, a.photo { transition: filter var(--fast) var(--ease) var(--hold); }
+a:active .photo, a.photo:active { filter: brightness(0.94); transition: none; }
+.dark .more { color: #fff; text-decoration-color: rgb(255 255 255 / 0.5); }
 
 /* The drawing is a little wider than the page, so that it can drift without showing an edge. */
 .wave { width: 100%; height: clamp(2.5rem, 6vw, 6.5rem); margin-bottom: -1px; overflow: hidden; }
@@ -132,7 +186,11 @@ a.btn--cream:active, .btn--cream:active { background: #dfe5d8; border-color: #df
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none !important; }
 
-@media (max-width: 47.99rem) { body.has-bar { --bar: calc(4.25rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 47.99rem) {
+  body.has-bar { --bar: calc(4.25rem + env(safe-area-inset-bottom)); }
+  /* Tabbing down the page stops short of the bar, so nothing in focus hides behind it. */
+  html:has(.has-bar) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* Thin brass rules under group headings. */
@@ -176,13 +234,24 @@ a.btn--cream:active, .btn--cream:active { background: #dfe5d8; border-color: #df
 
 /* Moving between pages: a soft crossfade, a still header, and the three guide photos growing into place. */
 [style*='view-transition-name'] { view-transition-class: photo; }
-.stay [style*='view-transition-name'] { view-transition-name: none !important; }
+.stay { view-transition-name: none !important; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--t-page); }
-::view-transition-old(site-header) { display: none; }
-::view-transition-new(site-header) { animation: none; }
+/* A soft start. On the way to a place further down a page, Safari begins with three frames of the page's top. */
+::view-transition-old(*), ::view-transition-new(*) { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+/* What stays on the screen stays on top. Left alone, a photo that only the next page has would cover it. */
+::view-transition-group(sheet) { z-index: 1; }
+::view-transition-group(site-header), ::view-transition-group(phone-bar) { z-index: 2; }
+::view-transition-group(here) { z-index: 3; } /* the line under the page's name, on the header */
 ::view-transition-group(*.photo) { animation-duration: 420ms; animation-timing-function: var(--ease); }
-::view-transition-image-pair(*.photo) { overflow: hidden; border-radius: 1.25rem; }
+::view-transition-image-pair(*.photo) { clip-path: inset(0 round 1.25rem); } /* Safari does not round these with border-radius */
 ::view-transition-old(*.photo), ::view-transition-new(*.photo) { height: 100%; object-fit: cover; }
+/* Safari takes two frames to draw something new, so what was there before stays underneath until then: the header
+   fades behind its solid successor, and a photo that travels stays whole while the next one appears over it. */
+::view-transition-new(site-header), ::view-transition-old(*.photo) { animation-name: none; }
+::view-transition-old(site-header), ::view-transition-old(*.photo):only-child { animation-name: leave; }
+::view-transition-new(*.photo) { animation-name: arrive; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; } }
 
 @media print {
   @page { margin: 18mm; }

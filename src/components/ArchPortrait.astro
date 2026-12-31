@@ -6,14 +6,14 @@
 import Photo from './Photo.astro';
 import tick from '../assets/brand/tick.svg?raw';
 import type { doctors } from '../data/clinic';
-interface Props { doctor: (typeof doctors)[number]; sizes?: string; level?: 'h2' | 'h3' }
-const { doctor: d, sizes = '(min-width: 62rem) 20rem, (min-width: 40rem) 40vw, 62vw', level: H = 'h3' } = Astro.props;
+interface Props { doctor: (typeof doctors)[number]; sizes?: string; level?: 'h2' | 'h3'; priority?: boolean }
+const { doctor: d, sizes = '(min-width: 62rem) 20rem, (min-width: 40rem) 40vw, 62vw', level: H = 'h3', priority } = Astro.props;
 ---
 <figure class="doctor">
   <div class="niche" data-light>
   <span class="glow"></span>
   <div class="arch">
-    {d.photo ? <Photo file={d.photo} alt={d.alt} sizes={sizes} widths={[280, 400, 560, 760, 960]} quality={68} /> : (
+    {d.photo ? <Photo file={d.photo} alt={d.alt} sizes={sizes} widths={[280, 400, 560, 760, 960]} quality={68} priority={priority} /> : (
       <svg viewBox="0 0 574 1000" role="img" aria-label={`Drawn portrait shape for ${d.name}`} preserveAspectRatio="xMidYMax slice">
         <defs>
           <pattern id="ribs" width="13" height="40" patternUnits="userSpaceOnUse"><path fill="#ecc6a0" d="M0 0h13v40H0z"/><path fill="#f7dabb" d="M2 0h5v40H2z"/><path fill="#d7a97e" d="M11 0h2v40h-2z"/></pattern>

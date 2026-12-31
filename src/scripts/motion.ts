@@ -87,11 +87,14 @@ const drift = (el: HTMLElement): Track => {
 };
 
 /** The hero photo leaves 4% slower than the page. */
-const slow = (el: HTMLElement): Track => ({
-  el,
-  measure() {},
-  draw() { el.style.transform = y > 0 ? `translateY(${(Math.min(y, 1200) * 0.04).toFixed(1)}px)` : ''; },
-});
+const slow = (el: HTMLElement): Track => {
+  const photo = el.firstElementChild as HTMLElement;
+  return {
+    el,
+    measure() {},
+    draw() { photo.style.transform = y > 0 ? `translateY(${(Math.min(y, 1200) * 0.04).toFixed(1)}px)` : ''; },
+  };
+};
 
 const begin = () => {
   root.classList.add('motion');
@@ -171,10 +174,27 @@ const begin = () => {
 if (calm.matches) calm.addEventListener('change', begin, { once: true });
 else begin();
 
-// Photos travel only to and from a guide. Between other pages they fade with everything else.
+// Photos travel only to a guide and back again, and only those on the screen. Others fade with the page.
 const guide = /\/treatments\/[^/#?]+\//;
-addEventListener('pageswap', (e) => {
-  const to = e.activation?.entry?.url;
-  if (to && !guide.test(to) && !guide.test(location.pathname)) root.classList.add('stay');
+const photos = all('[style*="view-transition-name"]');
+const stay = (every = false) => photos.forEach((p) => {
+  const r = p.getBoundingClientRect();
+  p.classList.toggle('stay', every || r.bottom < 0 || r.top > innerHeight);
 });
-addEventListener('pageshow', () => root.classList.remove('stay'));
+addEventListener('pageswap', ({ activation: a }) => stay(!!a?.entry && !guide.test(a.entry.url ?? '') && !(guide.test(location.pathname) && a.navigationType === 'traverse')));
+
+// Going back. Safari draws the change of page while the returning one is still scrolled to its top, and only
+// then puts it where it was, so this puts it there first. Safari would also glide to whatever had the focus.
+// A tapped link lets go of it here, and one reached with the keyboard keeps it.
+let left = -1, wide = 0;
+addEventListener('pagehide', () => {
+  left = scrollY;
+  wide = innerWidth;
+  const f = document.activeElement;
+  if (f instanceof HTMLElement && !f.matches(':focus-visible')) f.blur();
+});
+addEventListener('pagereveal', () => {
+  if (left < 0) return;
+  if (innerWidth === wide && Math.abs(scrollY - left) > 1) scrollTo({ top: left, behavior: 'instant' });
+  stay();
+});

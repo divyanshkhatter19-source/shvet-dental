@@ -5,27 +5,28 @@ const path = Astro.url.pathname;
 const here = (href: string) => (path === href ? 'page' : undefined);
 const priority = treatments.filter((t) => t.priority);
 const inTreatments = path.startsWith('/treatments/');
+const book = path === '/book/' ? '#form' : '/book/'; // a reload would empty the form
 ---
-<header class="top">
+<header class="top"><div class="plate">
   <div class="wrap bar">
     <a class="logo" href="/" aria-label="Shvet Dental, home"><img src={logo} alt="" width="926" height="501" /></a>
 
     <nav class="wide" aria-label="Main">
       <ul class="links">
-        <li><a href="/" aria-current={here('/')}>Home</a></li>
+        <li><a href="/" aria-current={here('/')}><span>Home</span></a></li>
         <li>
           <details class="menu" data-menu>
-            <summary class:list={{ on: inTreatments }}>Treatments<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+            <summary class:list={{ on: inTreatments }}><span>Treatments</span><svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
             <ul class="panel">
               {priority.map((t) => <li><a href={pageUrl(t)} aria-current={here(pageUrl(t))}>{t.short ?? t.name}</a></li>)}
               <li class="all"><a href="/treatments/" aria-current={here('/treatments/')}>See all {treatments.length} treatments</a></li>
             </ul>
           </details>
         </li>
-        <li><a href="/our-clinic/" aria-current={here('/our-clinic/')}>Our Clinic</a></li>
-        <li><a href="/reviews/" aria-current={here('/reviews/')}>Reviews</a></li>
-        <li><a href="/faqs/" aria-current={here('/faqs/')}>FAQs</a></li>
-        <li><a class="btn btn--small" href="/book/" aria-current={here('/book/')}>Book a Visit</a></li>
+        <li><a href="/our-clinic/" aria-current={here('/our-clinic/')}><span>Our Clinic</span></a></li>
+        <li><a href="/reviews/" aria-current={here('/reviews/')}><span>Reviews</span></a></li>
+        <li><a href="/faqs/" aria-current={here('/faqs/')}><span>FAQs</span></a></li>
+        <li><a class="btn btn--small" href={book} aria-current={here('/book/')}>Book a Visit</a></li>
       </ul>
     </nav>
 
@@ -45,26 +46,53 @@ const inTreatments = path.startsWith('/treatments/');
           <li><a href="/reviews/" aria-current={here('/reviews/')}>Reviews</a></li>
           <li><a href="/faqs/" aria-current={here('/faqs/')}>FAQs</a></li>
         </ul>
-        <a class="btn" href="/book/">Book a Visit</a>
+        <a class="btn" href={book}>Book a Visit</a>
       </nav>
     </details>
   </div>
-</header>
+</div></header>
 
 <script>
+  const root = document.documentElement;
   const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-menu]')];
   const close = (m: HTMLDetailsElement, refocus = false) => {
     if (!m.open) return;
     m.open = false;
-    if (refocus) m.querySelector('summary')?.focus();
+    if (refocus) m.querySelector('summary')?.focus({ preventScroll: true });
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menus.forEach((m) => close(m, true)); });
   document.addEventListener('click', (e) => menus.forEach((m) => { if (!m.contains(e.target as Node)) close(m); }));
   menus.forEach((m) => {
+    const sheet = m.classList.contains('mobile');
     m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget as Node)) close(m); });
-    m.addEventListener('toggle', () => { if (m.classList.contains('mobile')) document.documentElement.classList.toggle('menu-open', m.open); });
-    m.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => close(m)));
+    m.addEventListener('toggle', () => { if (sheet) root.classList.toggle('menu-open', m.open); });
+    m.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => {
+      // The phone menu stays, with the tapped row marked, until the next page is ready to replace it.
+      const away = a.pathname !== location.pathname && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+      if (sheet && away) a.dataset.going = '';
+      else close(m);
+    }));
   });
+  addEventListener('pagehide', () => {
+    menus.forEach((m) => { m.open = false; });
+    root.classList.remove('menu-open');
+    document.querySelectorAll('[data-going]').forEach((a) => a.removeAttribute('data-going'));
+  });
+  // A tablet turned on its side changes from one menu to the other. The first must not stay open unseen.
+  matchMedia('(min-width: 62rem)').addEventListener('change', () => menus.forEach((m) => close(m)));
+
+  // Arrow keys move through the Treatments list, and Down opens it.
+  const list = menus.find((m) => m.classList.contains('menu'))!;
+  list.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    list.open = true;
+    const links = [...list.querySelectorAll('a')];
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    links[i < 0 ? (step > 0 ? 0 : links.length - 1) : (i + step + links.length) % links.length]!.focus();
+  });
+
   const top = document.querySelector('.top')!;
   const mark = () => top.classList.toggle('moved', scrollY > 8);
   addEventListener('scroll', mark, { passive: true });
@@ -72,43 +100,72 @@ const inTreatments = path.startsWith('/treatments/');
 </script>
 
 <style>
-  .top { view-transition-name: site-header; position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid transparent; transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
-  .top.moved { border-color: var(--line); box-shadow: 0 10px 24px -22px rgb(38 48 31 / 0.5); }
+  .top { position: sticky; top: 0; z-index: 20; }
+  /* The layer that stays put while the page changes. Safari loses a sticky element there, but not its child. */
+  .plate { view-transition-name: site-header; background: #fff; border-bottom: 1px solid transparent; transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+  .moved .plate { border-color: var(--line); box-shadow: 0 10px 24px -22px rgb(38 48 31 / 0.5); }
+  :global(.menu-open) .moved .plate { border-color: transparent; box-shadow: none; }
   .bar { display: flex; align-items: center; justify-content: space-between; height: var(--header); }
   .logo { flex: none; border-radius: 6px; }
-  .logo img { width: auto; height: calc(var(--header) - 1.35rem); }
+  .logo img { width: auto; height: calc(var(--header) - 1.35rem); transition: filter var(--fast) var(--ease) var(--hold); }
+  .logo:active img { filter: brightness(0.75); transition: none; }
   .wide { display: none; }
   .links { display: flex; align-items: center; gap: clamp(1.25rem, 2.6vw, 2.5rem); }
   .links > li > a:not(.btn), .menu summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--ink); font-weight: 500; text-decoration: none; cursor: pointer; }
-  .links > li > a:not(.btn):hover, .menu summary:hover { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
-  .links > li > a[aria-current]:not(.btn), .menu summary.on { text-decoration: underline; text-decoration-color: var(--deep); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+  /* The line under a menu name. It draws in brass, stays for the page you are on, and slides there from the last one. */
+  .links span { position: relative; }
+  .links span::after { content: ''; position: absolute; inset: auto 0 -0.12rem; border-top: 2px solid var(--brass); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--draw) var(--ease); }
+  .links > li > a:active span::after, .menu summary:active span::after, .menu[open] summary span::after { transform: none; }
+  .links > li > a[aria-current] span::after, .menu .on span::after { border-color: var(--deep); transform: none; view-transition-name: here; }
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
   .menu { position: relative; }
   .menu svg { transition: transform var(--fast) var(--ease); }
   .menu[open] svg { transform: rotate(180deg); }
   .panel { position: absolute; top: calc(100% + 0.6rem); left: -1.25rem; width: 17.5rem; padding: 0.6rem; background: #fff; border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 24px 50px -24px rgb(38 48 31 / 0.35); }
-  @media (prefers-reduced-motion: no-preference) { .menu[open] .panel { animation: drop var(--fast) var(--ease); } .mobile[open] .sheet { animation: drop 200ms var(--ease); } }
-  @keyframes drop { from { opacity: 0; translate: 0 -0.5rem; } }
-  .panel a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 0.8rem; border-radius: 0.7rem; color: var(--ink); text-decoration: none; }
-  .panel a:active { background: #dde4d6; }
-  .panel a:hover, .panel a[aria-current] { background: var(--mist); text-decoration: none !important; }
+  .panel a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; border-radius: 0.7rem; color: var(--ink); text-decoration: none; transition: background-color var(--fast) var(--ease) var(--hold); }
+  .panel a:active { background: #dde4d6; transition: none; }
+  .panel a:focus-visible { outline-offset: -3px; border-radius: 0.7rem; }
+  .panel a[aria-current]::after { content: ''; flex: none; width: 1rem; height: 1rem; background: var(--deep); mask: var(--tick) center / contain no-repeat; }
   .panel .all { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--line); font-weight: 600; }
 
-  .mobile summary { display: grid; place-items: center; width: 3rem; height: 3rem; margin-right: -0.65rem; cursor: pointer; }
+  /* Both menus fade and slip into place, and leave the same way. */
+  .panel, .sheet { transition: opacity var(--fast) var(--ease), translate var(--fast) var(--ease); }
+  details:not([open]) > :is(.panel, .sheet) { opacity: 0; translate: 0 -0.5rem; pointer-events: none; }
+  @starting-style { details[open] > :is(.panel, .sheet) { opacity: 0; translate: 0 -0.5rem; } }
+  /* Kept only on the way out. On the way in the links must be there at once, for the arrow keys. */
+  :is(.menu, .mobile):not([open])::details-content { transition: content-visibility var(--fast) allow-discrete; }
+
+  .mobile summary { display: grid; place-items: center; width: 3rem; height: 3rem; margin-right: -0.65rem; border-radius: 50%; cursor: pointer; transition: background-color var(--fast) var(--ease) var(--hold); }
+  .mobile summary:active { background: #dde4d6; transition: none; }
+  .mobile summary:focus-visible { border-radius: 50%; outline-offset: -2px; }
   .lines, .lines::before { display: block; width: 1.5rem; height: 2px; border-radius: 2px; background: var(--ink); transition: transform var(--fast) var(--ease); }
   .lines { transform: translateY(-4px); }
   .lines::before { content: ''; transform: translateY(8px); }
   .mobile[open] .lines { transform: rotate(45deg); }
   .mobile[open] .lines::before { transform: rotate(-90deg); }
-  .sheet { position: fixed; inset: var(--header) 0 0; overflow-y: auto; padding: 1.5rem var(--side) 7rem; background: #fff; }
+  .sheet { position: fixed; inset: var(--header) 0 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem var(--side) 7rem; background: #fff; }
+  .mobile[open] .sheet { view-transition-name: sheet; }
+  /* The menu fades straight into the next page. Without this the page behind it would show through. */
+  :global(.menu-open):has([data-going]) :global(:is(main, footer)) { visibility: hidden; }
   .big > li { border-bottom: 1px solid var(--line); padding-block: 0.5rem; }
-  .big > li > a { display: flex; align-items: center; min-height: 3.25rem; font: 600 1.875rem/1.1 var(--display); color: var(--ink); text-decoration: none; }
+  .big a { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; margin-inline: -0.75rem; padding-inline: 0.75rem; border-radius: 0.7rem; text-decoration: none; transition: background-color var(--fast) var(--ease) var(--hold); }
+  .big a:is(:active, [data-going]) { background: var(--mist); transition: none; }
+  .big > li > a { min-height: 3.25rem; font: 600 1.875rem/1.1 var(--display); color: var(--ink); }
   .sub { padding-bottom: 0.5rem; }
-  .sub a { display: flex; align-items: center; min-height: 2.75rem; color: var(--muted); text-decoration: none; }
+  .sub a { color: var(--muted); }
   .sub .all a { color: var(--ink); font-weight: 600; }
-  .big a[aria-current] { color: var(--deep); text-decoration: underline; text-decoration-color: var(--brass); }
+  .big a[aria-current] { color: var(--deep); }
+  .big a[aria-current]::after { content: ''; flex: none; width: 1.15rem; height: 1.15rem; background: var(--deep); mask: var(--tick) center / contain no-repeat; }
   .sheet .btn { width: 100%; margin-top: 1.75rem; }
   :global(.menu-open) { overflow: hidden; }
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover img { filter: brightness(0.85); }
+    .links > li > a:hover span::after, .menu summary:hover span::after { transform: none; }
+    .menu:not([open]) summary:hover svg { transform: translateY(2px); }
+    .panel a:hover, .mobile summary:hover, .big a:hover { background: var(--mist); }
+  }
+  @media (forced-colors: active) { .panel a[aria-current]::after, .big a[aria-current]::after { forced-color-adjust: none; background: CanvasText; } }
   @media (min-width: 62rem) { .wide { display: block; } .mobile { display: none; } }
+  @media (max-height: 31.24rem) and (min-width: 35rem), (max-height: 20rem) { .logo img { height: calc(var(--header) - 1rem); } .sheet { padding-block: 0.75rem 3rem; } }
 </style>

@@ -6,6 +6,7 @@ import Tour from '../components/Tour.astro';
 import Wave from '../components/Wave.astro';
 import { clinic, doctors } from '../data/clinic';
 import Base from '../layouts/Base.astro';
+import { nb } from '../lib/text';
 ---
 <Base title="Dr. Suhani Singhal, Dr. Sourabh Sharma | Shvet Dental" crumbs={[{ name: 'Home', href: '/' }, { name: 'Our Clinic', href: '/our-clinic/' }]}
   description="Meet Dr. Suhani Singhal and Dr. Sourabh Sharma, the dentists at Shvet Dental, and look around our dental clinic in Jagatpura, Jaipur, before you visit.">
@@ -14,20 +15,20 @@ import Base from '../layouts/Base.astro';
     <p class="lead">We examine first, explain what we see in plain words, and let you decide. Nobody should have to agree to a treatment they do not understand, so please ask us anything.</p>
   </div>
 
-  <section class="wrap doctors" aria-labelledby="doctors">
-    <div class="intro">
-      <h2 id="doctors">Your dentists</h2>
-      <p>Dr. Suhani Singhal and Dr. Sourabh Sharma founded Shvet Dental together. They see children, adults and families, and they carry out every treatment themselves.</p>
+  <section class="wrap doctors" aria-labelledby="h-doctors">
+    <div class="intro" id="doctors">
+      <h2 id="h-doctors">Your dentists</h2>
+      <p>Dr.&nbsp;Suhani Singhal and Dr.&nbsp;Sourabh Sharma founded Shvet Dental together. They see children, adults and families, and they carry out every treatment themselves.</p>
       <p>That means you talk to the dentist who will treat you, from the first look to the last visit.</p>
       <a class="btn" href="/book/">Book a visit</a>
     </div>
-    {doctors.map((d) => <ArchPortrait doctor={d} sizes="(min-width: 62rem) 21rem, (min-width: 40rem) 40vw, 72vw" />)}
+    {doctors.map((d) => <ArchPortrait doctor={d} sizes="(min-width: 62rem) 21rem, (min-width: 40rem) 40vw, 72vw" priority />)}
   </section>
 
   <div class="gap"><Wave /></div>
-  <section class="mist look" aria-labelledby="tour">
+  <section class="mist look" aria-labelledby="h-tour">
     <div class="wrap">
-      <div class="head"><h2 id="tour">Look around</h2><p class="lead">These are photos of our own clinic. Open any of them to see it larger.</p></div>
+      <div class="head" id="tour"><h2 id="h-tour">Look around</h2><p class="lead">These are photos of our own clinic. Open any of them to see it larger.</p></div>
       <Tour />
       <p class="clean">Instruments are cleaned and sterilised between patients.</p>
     </div>
@@ -37,7 +38,7 @@ import Base from '../layouts/Base.astro';
     <div class="photo"><Photo file="xray-unit.jpg" alt="Small handheld dental X-ray unit on the counter in the treatment room" sizes="(min-width: 62rem) 30rem, 92vw" /></div>
     <div>
       <h2 id="xray">X-rays during your visit</h2>
-      <p>Some problems cannot be seen by looking. A small dental X-ray, called an IOPA, shows one or two teeth at a time, with their roots, the bone around them and the areas between teeth. Because we do this in the clinic, your dentist can look at it with you during the same visit.</p>
+      <p set:html={nb('Some problems cannot be seen by looking. A small dental X-ray, called an IOPA, shows one or two teeth at a time, with their roots, the bone around them and the areas between teeth. Because we do this in the clinic, your dentist can look at it with you during the same visit.')} />
       <p>We take one only when it helps us advise you. Please tell us first if you are or might be pregnant.</p>
     </div>
   </section>
@@ -75,7 +76,6 @@ import Base from '../layouts/Base.astro';
   .end { background: var(--deep); color: #fff; padding-block: clamp(3rem, 6vw, 5rem); }
   .end h2 { color: var(--cream); }
   .end .actions { margin-top: 1.6rem; }
-  .end .more { color: #fff; text-decoration-color: rgb(255 255 255 / 0.5); }
   @media (min-width: 40rem) { .doctors { grid-template-columns: 1fr 1fr; } .doctors .intro { grid-column: 1 / -1; } }
   @media (min-width: 62rem) {
     .top { grid-template-columns: 1.25fr 1fr; }

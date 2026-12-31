@@ -21,7 +21,7 @@ const tooth = 'M385 236C380.5 228.7 364.4 207.7 358 192C351.6 176.3 345.8 158.3 
     <h1>{g.h1}</h1>
     <div>
       <p class="lead">{g.lead}</p>
-      <div class="actions" data-has-book><a class="btn" href={bookUrl(t)}>Book this treatment</a><a class="more" href={clinic.phones[0]!.href}>Call {clinic.phones[0]!.display}</a></div>
+      <div class="actions"><a class="btn" href={bookUrl(t)} data-has-book>Book this treatment</a><a class="more" href={clinic.phones[0]!.href}>Call {clinic.phones[0]!.display}</a></div>
     </div>
   </div>
 
@@ -66,7 +66,7 @@ const tooth = 'M385 236C380.5 228.7 364.4 207.7 358 192C351.6 176.3 345.8 158.3 
   <div class="section wrap later">
     <section>
       <h2>{g.after.heading}</h2>
-      {g.after.text.map((p) => <p>{p}</p>)}
+      {g.after.text.map((p) => <p set:html={nb(p)} />)}
     </section>
     <section>
       <h2>{g.call.heading}</h2>
@@ -85,7 +85,7 @@ const tooth = 'M385 236C380.5 228.7 364.4 207.7 358 192C351.6 176.3 345.8 158.3 
     <h2>Related treatments</h2>
     <ul>
       {g.related.map((s) => bySlug(s)!).map((r) => (
-        <li><a href={pageUrl(r)}><span class="photo" style={r.focus && `--focus:${r.focus}`}><Photo file={r.image} alt="" sizes="(min-width: 62rem) 9rem, 7rem" widths={[160, 320, 480]} /></span><b>{r.short ?? r.name}</b></a></li>
+        <li><a href={pageUrl(r)}><span class="photo" style={r.focus && `--focus:${r.focus}`}><Photo file={r.image} alt="" sizes="(min-width: 62rem) 9rem, 7rem" widths={[160, 320, 480]} /></span><b><span class="draw">{r.short ?? r.name}</span></b></a></li>
       ))}
     </ul>
   </section>
@@ -159,13 +159,11 @@ const tooth = 'M385 236C380.5 228.7 364.4 207.7 358 192C351.6 176.3 345.8 158.3 
   .related ul { list-style: none; padding: 0; display: grid; gap: 1.25rem var(--gap); margin-top: 0.5rem; }
   .related a { display: flex; align-items: center; gap: 1.2rem; color: var(--ink); text-decoration: none; }
   .related .photo { flex: none; width: 7rem; aspect-ratio: 4 / 3; border-radius: 0.9rem; }
-  .related b { font: 600 1.5rem/1.15 var(--display); }
-  .related a:hover b { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .related b { font: 600 1.5rem/1.15 var(--display); text-wrap: balance; }
   .end { background: var(--deep); color: #fff; padding-block: clamp(3rem, 6vw, 5rem); }
   .end + :global(footer) { border-top: 0; }
   .end h2 { color: var(--cream); }
   .end .actions { margin-top: 1.6rem; }
-  .end .more { color: #fff; text-decoration-color: rgb(255 255 255 / 0.5); }
   .small { margin-top: 2rem !important; font-size: var(--step--1); }
   @media (min-width: 40rem) { .related ul { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 62rem) {

@@ -6,6 +6,7 @@
 import Photo from '../components/Photo.astro';
 import { clinic } from '../data/clinic';
 import Base from '../layouts/Base.astro';
+import { nb } from '../lib/text';
 ---
 <Base title="Patient Reviews on Google | Shvet Dental, Jagatpura Jaipur" crumbs={[{ name: 'Home', href: '/' }, { name: 'Reviews', href: '/reviews/' }]}
   description="Read what patients have written about Shvet Dental, a dental clinic in Jagatpura, Jaipur, on our Google listing. Then meet our dentists and look around.">
@@ -22,9 +23,9 @@ import Base from '../layouts/Base.astro';
   <section class="wrap next" aria-labelledby="next">
     <h2 id="next">Get to know us before you visit</h2>
     <ul>
-      <li data-rule><a href="/our-clinic/#doctors">Meet the two dentists</a><p>Dr. Suhani Singhal and Dr. Sourabh Sharma carry out every treatment themselves.</p></li>
+      <li data-rule><a href="/our-clinic/#doctors">Meet the two dentists</a><p>Dr.&nbsp;Suhani Singhal and Dr.&nbsp;Sourabh Sharma carry out every treatment themselves.</p></li>
       <li data-rule><a href="/our-clinic/#tour">Look around the clinic</a><p>Photos of our own reception, consultation room and treatment room.</p></li>
-      <li data-rule><a href="/faqs/">Read common questions</a><p>Walk-ins, Sunday hours, parking, X-rays and children’s visits.</p></li>
+      <li data-rule><a href="/faqs/">Read common questions</a><p set:html={nb('Walk-ins, Sunday hours, parking, X-rays and children’s visits.')} /></li>
     </ul>
   </section>
 </Base>

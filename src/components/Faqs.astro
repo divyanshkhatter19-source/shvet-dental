@@ -1,30 +1,48 @@
 ---
+import { nb } from '../lib/text';
 interface Props { items: { q: string; a: string }[] }
 const { items } = Astro.props;
 ---
 <div class="faqs">
   {items.map((f) => (
     <details>
-      <summary><span>{f.q}</span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></summary>
-      <p>{f.a}</p>
+      <summary><span set:html={nb(f.q)} /><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></summary>
+      <p set:html={nb(f.a)} />
     </details>
   ))}
 </div>
 
+<script>
+  // Opening and closing a question quickly must not select its words.
+  document.querySelectorAll('.faqs summary').forEach((s) => s.addEventListener('mousedown', (e) => { if ((e as MouseEvent).detail > 1) e.preventDefault(); }));
+</script>
+
 <style>
   .faqs { border-top: 1px solid var(--line); }
-  details { border-bottom: 1px solid var(--line); }
-  summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 4rem; padding-block: 1rem; font-weight: 600; font-size: var(--step-1); line-height: 1.35; cursor: pointer; list-style: none; }
+  details { position: relative; border-bottom: 1px solid var(--line); }
+  /* The line under a question draws itself over in brass, like the rules under the headings. */
+  details::after { content: ''; position: absolute; inset: auto 0 -1px; border-bottom: 1px solid var(--brass); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--draw) var(--ease); pointer-events: none; }
+  /* A little wider than the words, so that the pressed colour and the focus ring have room around them. */
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 4rem; margin-inline: -0.75rem; padding: 1rem 0.75rem; border-radius: 0.75rem; transition: background-color var(--fast) var(--ease) var(--hold); font-weight: 600; font-size: var(--step-1); line-height: 1.35; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary:hover { color: var(--deep); }
+  summary > span { text-wrap: balance; }
+  summary:active { background: var(--mist); transition: none; }
   svg { flex: none; color: var(--deep); transition: transform 220ms var(--ease); }
   details[open] svg { transform: rotate(45deg); }
   summary:focus-visible { outline-offset: -3px; border-radius: 0.75rem; }
+  @media (hover: hover) and (pointer: fine) {
+    details:has(summary:hover)::after { transform: none; }
+    summary:hover svg { transform: scale(1.2); }
+    details[open] summary:hover svg { transform: rotate(45deg) scale(1.2); }
+  }
   @supports (interpolate-size: allow-keywords) {
     details { interpolate-size: allow-keywords; }
     details::details-content { height: 0; opacity: 0; overflow: clip; transition: height 220ms var(--ease), opacity 220ms var(--ease), content-visibility 220ms allow-discrete; }
     details[open]::details-content { height: auto; opacity: 1; }
   }
+  /* Browsers that cannot open to a natural height, iPhones among them, let the answer fade in. */
+  @supports not (interpolate-size: allow-keywords) { details[open] p { animation: answer 220ms var(--ease); } }
+  @keyframes answer { from { opacity: 0; transform: translateY(-0.35rem); } }
   @media print { details::details-content { content-visibility: visible; height: auto; opacity: 1; } svg { display: none; } }
   p { padding: 0 2.5rem 1.6rem 0; color: var(--muted); }
 </style>

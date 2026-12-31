@@ -14,7 +14,7 @@ import Base from '../layouts/Base.astro';
 
     <h2>What the clinic does with your message</h2>
     <p>We use it to reply to you and arrange your visit. Please keep the note short, and leave out anything you would rather tell the dentist in person.</p>
-    <p>You can ask us to correct or delete the details you sent. Call {clinic.phones[0]!.display} or message us on WhatsApp.</p>
+    <p>You can ask us to correct or delete the details you sent. Call <a href={clinic.phones[0]!.href}>{clinic.phones[0]!.display}</a> or <a href={`https://wa.me/${clinic.whatsapp}`}>message us on WhatsApp</a>.</p>
 
     <h2>The map</h2>
     <p>The map you see first is a drawing stored on this website. Google Maps loads only if you press “Load Google map”. Google then receives technical details such as your IP address, under its own <a href="https://policies.google.com/privacy">privacy policy</a>.</p>

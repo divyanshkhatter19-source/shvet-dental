@@ -15,6 +15,8 @@ const personId = (name: string) => `${clinic.url}/our-clinic/#${name.toLowerCase
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const origin = host ? `https://${host}` : clinic.url;
 const share = `${origin}/share/shvet-dental.jpg`;
+// On the booking page itself, "Book a visit" goes to the form. Loading the page again would empty it.
+const book = Astro.url.pathname === '/book/' ? '#form' : '/book/';
 const graph: object[] = [
   {
     '@type': 'Dentist', '@id': `${clinic.url}/#clinic`, name: clinic.name, url: `${clinic.url}/`,
@@ -79,46 +81,26 @@ if (crumbs) graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(
     {bar && (
       <nav class="quick" data-quick aria-label="Call or book">
         <a class="btn btn--line" href={clinic.phones[0]!.href}>Call</a>
-        <a class="btn" href="/book/">Book a visit</a>
+        <a class="btn" href={book}>Book a visit</a>
       </nav>
     )}
     <script>
       import '../scripts/motion.ts';
+      import '../scripts/near.ts';
 
-      // The mobile bar steps aside while the page's own booking buttons or form are on screen.
+      // The phone bar steps aside while the page's own booking button or form is on screen,
+      // and while the menu or the photo viewer is open. Once it is set, it slides.
       const bar = document.querySelector<HTMLElement>('[data-quick]');
       const own = document.querySelector('[data-has-book]');
-      if (bar && own) new IntersectionObserver(([e]) => { bar.style.visibility = e!.isIntersecting ? 'hidden' : ''; }).observe(own);
+      const set = () => requestAnimationFrame(() => bar?.setAttribute('data-set', ''));
+      if (bar && own) new IntersectionObserver((entries) => {
+        bar.toggleAttribute('data-away', entries.at(-1)!.isIntersecting);
+        set();
+      }, { rootMargin: '-120px 0px -52px' }).observe(own); // a whole button, clear of the header and the foot
+      else set();
 
-      // Buttons lean towards a nearby mouse, 4px at most. Never on touch or with reduced motion.
-      const ok = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-      const reach = 40;
-      let frame = 0, mx = 0, my = 0;
-      const lean = () => {
-        frame = 0;
-        document.querySelectorAll<HTMLElement>('.btn').forEach((b) => {
-          const r = b.getBoundingClientRect();
-          const dx = Math.max(r.left - mx, 0, mx - r.right);
-          const dy = Math.max(r.top - my, 0, my - r.bottom);
-          const near = ok.matches && r.width > 0 ? Math.max(0, 1 - Math.hypot(dx, dy) / reach) : 0;
-          if (!near) {
-            if (b.style.length) ['--near', '--x', '--y'].forEach((v) => b.style.removeProperty(v));
-            return;
-          }
-          const vx = (mx - (r.left + r.right) / 2) / (r.width / 2 + reach);
-          const vy = (my - (r.top + r.bottom) / 2) / (r.height / 2 + reach);
-          const k = (4 * near) / Math.max(1, Math.hypot(vx, vy));
-          b.style.setProperty('--near', near.toFixed(2));
-          b.style.setProperty('--x', `${(vx * k).toFixed(1)}px`);
-          b.style.setProperty('--y', `${(vy * k).toFixed(1)}px`);
-        });
-      };
-      addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        mx = e.clientX; my = e.clientY;
-        frame ||= requestAnimationFrame(lean);
-      }, { passive: true });
-      document.documentElement.addEventListener('pointerleave', () => { mx = my = -999; frame ||= requestAnimationFrame(lean); });
+      // iPhones show pressed states only on pages that listen for touches.
+      document.addEventListener('touchstart', () => {}, { passive: true });
     </script>
   </body>
 </html>
@@ -127,13 +109,18 @@ if (crumbs) graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(
   main:focus { outline: none; }
   .crumbs { padding-top: 1rem; font-size: var(--step--1); }
   .crumbs ol { display: flex; flex-wrap: wrap; padding: 0; list-style: none; color: var(--muted); }
-  .crumbs li { display: flex; align-items: center; min-height: 2.75rem; }
-  .crumbs li:not(:last-child)::after { content: '/'; margin-inline: clamp(0.4rem, 1.6vw, 0.7rem); color: var(--brass); }
+  .crumbs li { display: flex; align-items: center; }
+  .crumbs li:not(:last-child)::after { content: '/'; margin-inline: clamp(0.25rem, 8vw - 1.55rem, 0.7rem); color: var(--brass); }
   .crumbs a { display: flex; align-items: center; min-height: 2.75rem; }
   .quick { display: none; }
   @media (max-width: 47.99rem) {
-    .quick { position: fixed; inset: auto 0 0; z-index: 15; display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.6rem; padding: 0.55rem var(--side) calc(0.55rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+    /* Its own layer when the page changes, or a photo on its way to the next page would cover it. */
+    .quick { view-transition-name: phone-bar; position: fixed; inset: auto 0 0; z-index: 15; display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.6rem; padding: 0.55rem var(--side) calc(0.55rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
     .quick .btn { min-height: 3rem; padding-inline: 1rem; }
-    :global(.menu-open) .quick { display: none; }
+    @media (max-height: 31.24rem) and (min-width: 35rem), (max-height: 20rem) { .quick { padding-block: 0.35rem calc(0.35rem + env(safe-area-inset-bottom)); } .quick .btn { min-height: 2.75rem; } }
+    .quick[data-set] { transition: translate var(--draw) var(--ease), visibility var(--draw); }
+    .quick[data-away], :global(.menu-open) .quick { translate: 0 100%; visibility: hidden; }
   }
+  /* Until the script has looked, a page with its own booking button keeps the bar down, so it never flashes. */
+  @media (scripting: enabled) { :global(body:has([data-has-book])) .quick:not([data-set]) { translate: 0 100%; visibility: hidden; } }
 </style>
