@@ -1,7 +1,7 @@
 ---
 import logo from '../assets/brand/shvet-logo-cream.svg?url';
 import { clinic } from '../data/clinic';
-import { rows } from '../lib/hours';
+import { istNow, rows } from '../lib/hours';
 const a = clinic.address;
 const book = Astro.url.pathname === '/book/' ? '#form' : '/book/'; // a reload would empty the form
 ---
@@ -39,7 +39,7 @@ const book = Astro.url.pathname === '/book/' ? '#form' : '/book/'; // a reload w
       </nav>
     </div>
     <div class="base">
-      <p>© {new Date().getFullYear()} {clinic.name}. General information, not a diagnosis.</p>
+      <p>© {istNow().iso.slice(0, 4)} {clinic.name}. General information, not a diagnosis.</p>
       <a href="https://divorawebstudio.in">Website by Divora</a>
     </div>
   </div>
